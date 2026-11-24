@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">FocusFlow</string>
+
+    <string name="nav_today">Today</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="placeholder_coming_soon">Coming soon</string>
 </resources>
