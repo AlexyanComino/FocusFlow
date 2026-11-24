@@ -221,3 +221,8 @@ end;
 $$;
 
 rollback;
+
+-- Only reached if every check above passed (a failure aborts the script).
+-- Shown as the final result in clients that only display the last result set,
+-- such as the Supabase SQL editor.
+select 'All RLS and schema checks passed' as result;

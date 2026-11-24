@@ -147,8 +147,9 @@ triggers and deletion rules. Everything runs in a transaction that is rolled bac
 psql "<database connection string>" -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.sql
 ```
 
-It ends with `NOTICE: All RLS and schema checks passed.` Any failed check aborts with an error.
-You can also paste the file in the Supabase SQL editor.
+On success the last result is a single row `All RLS and schema checks passed` (psql also prints a
+`NOTICE`). Any failed check aborts with an error. You can also paste the file in the Supabase SQL
+editor, which only shows the last result.
 
 ## Changing the schema
 
