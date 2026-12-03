@@ -45,7 +45,7 @@ The main goal is to help students stay organized, prioritize their work, and dev
 | UI Framework | Jetpack Compose |
 | Build System | Gradle |
 | Version Control | Git & GitHub |
-| Backend / Database | To be determined |
+| Backend / Database | Supabase (Auth, PostgreSQL) |
 
 ## Prerequisites
 
@@ -76,6 +76,25 @@ git clone <repository-url>
 5. Connect an Android device or start an emulator.
 
 6. Click **Run** in Android Studio to build and launch the application.
+
+### Supabase Configuration
+
+Add your Supabase project URL and public **anon** key to `local.properties` at the project root. This file is ignored by Git and must never be committed.
+
+```properties
+project.url=https://<project-ref>.supabase.co
+project.anonKey=<anon-key>
+```
+
+The `SUPABASE_URL` and `SUPABASE_ANON_KEY` environment variables are used as a fallback. Without either, the project still builds with placeholder values, but network calls fail.
+
+Never use the `service_role` key in the app. Data access is enforced by Row Level Security.
+
+To check the connection, start an emulator or connect a device, then run:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
 
 ## Development
 
