@@ -1,6 +1,15 @@
 package com.example.focusflow.ui.profile
 
+import android.content.Context
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Favorite
@@ -50,10 +60,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -62,12 +75,35 @@ import com.example.focusflow.R
 import com.example.focusflow.core.UiState
 import com.example.focusflow.ui.theme.FocusFlowTheme
 
+const val BIO_MAX_LENGTH = 120
+
 val AVATAR_ICONS = listOf(
     Icons.Default.Person,
     Icons.Default.Face,
     Icons.Default.Star,
     Icons.Default.Favorite,
 )
+
+@Composable
+fun rememberUriImageBitmap(uriString: String?, context: Context): ImageBitmap? {
+    return remember(uriString) {
+        if (uriString.isNullOrEmpty()) null
+        else {
+            try {
+                val uri = Uri.parse(uriString)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    ImageDecoder.decodeBitmap(source).asImageBitmap()
+                } else {
+                    @Suppress("DEPRECATION")
+                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri).asImageBitmap()
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+}
 
 @Composable
 fun ProfileEditScreen(
@@ -94,8 +130,8 @@ fun ProfileEditScreen(
 
         is UiState.Success -> ProfileEditContent(
             profileData = state.data,
-            onSave = { name, email, bio, avatarIndex ->
-                viewModel.updateProfileDetails(name, email, bio, avatarIndex)
+            onSave = { name, email, bio, avatarIndex, imageUri ->
+                viewModel.updateProfileDetails(name, email, bio, avatarIndex, imageUri)
                 onNavigateBack()
             },
             onNavigateBack = onNavigateBack,
@@ -108,7 +144,7 @@ fun ProfileEditScreen(
 @Composable
 private fun ProfileEditContent(
     profileData: ProfileData,
-    onSave: (String, String, String, Int) -> Unit,
+    onSave: (String, String, String, Int, String?) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -117,6 +153,16 @@ private fun ProfileEditContent(
     var email by remember { mutableStateOf(profileData.email) }
     var bio by remember { mutableStateOf(profileData.bio) }
     var selectedAvatarIndex by remember { mutableIntStateOf(profileData.avatarIndex) }
+    var selectedImageUri by remember { mutableStateOf(profileData.profileImageUri) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            if (uri != null) {
+                selectedImageUri = uri.toString()
+            }
+        },
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -127,7 +173,7 @@ private fun ProfileEditContent(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.profile_action_back),
                         )
                     }
                 },
@@ -146,7 +192,16 @@ private fun ProfileEditContent(
             // --- Avatar Selection ---
             AvatarSelector(
                 selectedIndex = selectedAvatarIndex,
-                onSelectIndex = { selectedAvatarIndex = it },
+                customImageUri = selectedImageUri,
+                onSelectIndex = { index ->
+                    selectedAvatarIndex = index
+                    selectedImageUri = null
+                },
+                onPickGalleryImage = {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
             )
 
             // --- Form Inputs ---
@@ -170,9 +225,23 @@ private fun ProfileEditContent(
 
             OutlinedTextField(
                 value = bio,
-                onValueChange = { bio = it },
+                onValueChange = { newBio ->
+                    if (newBio.length <= BIO_MAX_LENGTH) {
+                        bio = newBio
+                    }
+                },
                 label = { Text(stringResource(R.string.profile_label_bio)) },
                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                supportingText = {
+                    Text(
+                        text = "${bio.length} / $BIO_MAX_LENGTH",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (bio.length == BIO_MAX_LENGTH) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -196,7 +265,7 @@ private fun ProfileEditContent(
             // --- Save Button ---
             Button(
                 onClick = {
-                    onSave(name, email, bio, selectedAvatarIndex)
+                    onSave(name, email, bio, selectedAvatarIndex, selectedImageUri)
                     Toast.makeText(
                         context,
                         profileSavedToastText,
@@ -215,8 +284,12 @@ private fun ProfileEditContent(
 @Composable
 private fun AvatarSelector(
     selectedIndex: Int,
+    customImageUri: String?,
     onSelectIndex: (Int) -> Unit,
+    onPickGalleryImage: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val customBitmap = rememberUriImageBitmap(customImageUri, context)
     val currentIcon = AVATAR_ICONS.getOrElse(selectedIndex) { Icons.Default.Person }
 
     Column(
@@ -227,32 +300,46 @@ private fun AvatarSelector(
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .clickable(onClick = onPickGalleryImage),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = currentIcon,
-                contentDescription = null,
-                modifier = Modifier.size(60.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            if (customBitmap != null) {
+                Image(
+                    bitmap = customBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    imageVector = currentIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(60.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         }
 
-        Text(
-            text = stringResource(R.string.profile_edit_change_photo),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        OutlinedButton(onClick = onPickGalleryImage) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = stringResource(R.string.profile_edit_pick_device_photo))
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AVATAR_ICONS.forEachIndexed { index, icon ->
-                val isSelected = index == selectedIndex
+                val isSelected = (customImageUri == null && index == selectedIndex)
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary
@@ -271,7 +358,7 @@ private fun AvatarSelector(
                         contentDescription = null,
                         tint = if (isSelected) MaterialTheme.colorScheme.onPrimary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -328,7 +415,7 @@ private fun ProfileEditScreenPreview() {
     FocusFlowTheme {
         ProfileEditContent(
             profileData = ProfileData(),
-            onSave = { _, _, _, _ -> },
+            onSave = { _, _, _, _, _ -> },
             onNavigateBack = {},
         )
     }

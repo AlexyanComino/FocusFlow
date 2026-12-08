@@ -17,6 +17,7 @@ data class ProfileData(
     val email: String = "alex.morgan@focusflow.app",
     val bio: String = "Focus & Productivity Enthusiast",
     val avatarIndex: Int = 0,
+    val profileImageUri: String? = null,
     val streakDays: Int = 7,
     val focusHours: String = "12.5h",
     val completedTasks: Int = 42,
@@ -48,12 +49,19 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun updateProfileDetails(name: String, email: String, bio: String, avatarIndex: Int) {
+    fun updateProfileDetails(
+        name: String,
+        email: String,
+        bio: String,
+        avatarIndex: Int,
+        profileImageUri: String?,
+    ) {
         currentData = currentData.copy(
             name = name.ifBlank { currentData.name },
             email = email.ifBlank { currentData.email },
             bio = bio,
             avatarIndex = avatarIndex,
+            profileImageUri = profileImageUri,
         )
         _uiState.value = UiState.Success(currentData)
     }

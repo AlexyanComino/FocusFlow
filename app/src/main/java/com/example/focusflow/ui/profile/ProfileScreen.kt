@@ -1,6 +1,7 @@
 package com.example.focusflow.ui.profile
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -127,6 +129,7 @@ private fun ProfileContent(
             email = profileData.email,
             bio = profileData.bio,
             avatarIndex = profileData.avatarIndex,
+            profileImageUri = profileData.profileImageUri,
             onEditProfileClick = onNavigateToEditProfile,
         )
 
@@ -228,8 +231,11 @@ private fun ProfileHeader(
     email: String,
     bio: String,
     avatarIndex: Int,
+    profileImageUri: String?,
     onEditProfileClick: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val customBitmap = rememberUriImageBitmap(profileImageUri, context)
     val avatarIcon = AVATAR_ICONS.getOrElse(avatarIndex) { Icons.Default.Person }
 
     Column(
@@ -243,12 +249,21 @@ private fun ProfileHeader(
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = avatarIcon,
-                contentDescription = null,
-                modifier = Modifier.size(56.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            if (customBitmap != null) {
+                Image(
+                    bitmap = customBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    imageVector = avatarIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         }
 
         Text(
