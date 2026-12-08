@@ -8,4 +8,16 @@
     <string name="nav_profile">Profile</string>
 
     <string name="placeholder_coming_soon">Coming soon</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_stat_streak">Streak</string>
+    <string name="profile_stat_focus">Focus</string>
+    <string name="profile_stat_tasks">Tasks</string>
+    <string name="profile_section_settings">Settings &amp; Preferences</string>
+    <string name="profile_option_notifications">Notifications</string>
+    <string name="profile_option_goals">Daily Focus Goals</string>
+    <string name="profile_option_theme">Appearance</string>
+    <string name="profile_option_security">Account &amp; Security</string>
+    <string name="profile_logout">Log Out</string>
 </resources>
