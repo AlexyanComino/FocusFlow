@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.profile
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,28 +15,36 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,20 +52,66 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.core.UiState
 import com.example.focusflow.ui.theme.FocusFlowTheme
 
 @Composable
 fun ProfileScreen(
+    onNavigateToEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    onEditProfileClick: () -> Unit = {},
-    onLogoutClick: () -> Unit = {},
+    viewModel: ProfileViewModel = hiltViewModel(),
 ) {
-    var notificationsEnabled by remember { mutableStateOf(true) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        UiState.Loading -> Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator()
+        }
+
+        is UiState.Error -> Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = state.message, color = MaterialTheme.colorScheme.error)
+        }
+
+        is UiState.Success -> ProfileContent(
+            profileData = state.data,
+            onNavigateToEditProfile = onNavigateToEditProfile,
+            onToggleNotifications = { enabled -> viewModel.setNotificationsEnabled(enabled) },
+            onSelectGoal = { minutes -> viewModel.setDailyFocusGoal(minutes) },
+            onSelectAppearance = { mode -> viewModel.setAppearanceMode(mode) },
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun ProfileContent(
+    profileData: ProfileData,
+    onNavigateToEditProfile: () -> Unit,
+    onToggleNotifications: (Boolean) -> Unit,
+    onSelectGoal: (Int) -> Unit,
+    onSelectAppearance: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var showGoalDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -68,29 +123,35 @@ fun ProfileScreen(
     ) {
         // --- Profile Header ---
         ProfileHeader(
-            name = "Alex Morgan",
-            email = "alex.morgan@focusflow.app",
-            onEditProfileClick = onEditProfileClick,
+            name = profileData.name,
+            email = profileData.email,
+            bio = profileData.bio,
+            avatarIndex = profileData.avatarIndex,
+            onEditProfileClick = onNavigateToEditProfile,
         )
 
         // --- Stats Summary Card ---
         ProfileStatsCard(
-            streakDays = 7,
-            focusHours = "12.5h",
-            completedTasks = 42,
+            streakDays = profileData.streakDays,
+            focusHours = profileData.focusHours,
+            completedTasks = profileData.completedTasks,
         )
 
         // --- Settings Section ---
         ProfileSettingsSection(
-            notificationsEnabled = notificationsEnabled,
-            onNotificationsChanged = { notificationsEnabled = it },
+            notificationsEnabled = profileData.notificationsEnabled,
+            dailyFocusGoalMinutes = profileData.dailyFocusGoalMinutes,
+            appearanceMode = profileData.appearanceMode,
+            onNotificationsChanged = onToggleNotifications,
+            onGoalClick = { showGoalDialog = true },
+            onThemeClick = { showThemeDialog = true },
         )
 
         Spacer(modifier = Modifier.weight(1f, fill = false))
 
         // --- Logout Button ---
         OutlinedButton(
-            onClick = onLogoutClick,
+            onClick = { showLogoutDialog = true },
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(
@@ -105,14 +166,72 @@ fun ProfileScreen(
             )
         }
     }
+
+    // --- Dialogs ---
+    if (showGoalDialog) {
+        FocusGoalDialog(
+            currentGoal = profileData.dailyFocusGoalMinutes,
+            onDismiss = { showGoalDialog = false },
+            onSelect = { minutes ->
+                onSelectGoal(minutes)
+                showGoalDialog = false
+            },
+        )
+    }
+
+    if (showThemeDialog) {
+        AppearanceDialog(
+            currentMode = profileData.appearanceMode,
+            onDismiss = { showThemeDialog = false },
+            onSelect = { mode ->
+                onSelectAppearance(mode)
+                showThemeDialog = false
+            },
+        )
+    }
+
+    if (showLogoutDialog) {
+        val logoutToastText = stringResource(R.string.profile_logged_out_toast)
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text(stringResource(R.string.profile_logout_confirm_title)) },
+            text = { Text(stringResource(R.string.profile_logout_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        Toast.makeText(
+                            context,
+                            logoutToastText,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                ) {
+                    Text(
+                        stringResource(R.string.profile_logout),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(stringResource(R.string.profile_action_cancel))
+                }
+            },
+        )
+    }
 }
 
 @Composable
 private fun ProfileHeader(
     name: String,
     email: String,
+    bio: String,
+    avatarIndex: Int,
     onEditProfileClick: () -> Unit,
 ) {
+    val avatarIcon = AVATAR_ICONS.getOrElse(avatarIndex) { Icons.Default.Person }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -125,7 +244,7 @@ private fun ProfileHeader(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Default.Person,
+                imageVector = avatarIcon,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -143,6 +262,14 @@ private fun ProfileHeader(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        if (bio.isNotBlank()) {
+            Text(
+                text = bio,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+            )
+        }
 
         Spacer(modifier = Modifier.height(4.dp))
 
@@ -216,7 +343,11 @@ private fun StatItem(
 @Composable
 private fun ProfileSettingsSection(
     notificationsEnabled: Boolean,
+    dailyFocusGoalMinutes: Int,
+    appearanceMode: String,
     onNotificationsChanged: (Boolean) -> Unit,
+    onGoalClick: () -> Unit,
+    onThemeClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -246,23 +377,16 @@ private fun ProfileSettingsSection(
                 SettingsClickableRow(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.profile_option_goals),
-                    subtitle = "25 min / session",
-                    onClick = {},
+                    subtitle = "$dailyFocusGoalMinutes min / session",
+                    onClick = onGoalClick,
                 )
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
                 SettingsClickableRow(
                     icon = Icons.Default.Settings,
                     title = stringResource(R.string.profile_option_theme),
-                    subtitle = "System default",
-                    onClick = {},
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-
-                SettingsClickableRow(
-                    icon = Icons.Default.Lock,
-                    title = stringResource(R.string.profile_option_security),
-                    onClick = {},
+                    subtitle = appearanceMode,
+                    onClick = onThemeClick,
                 )
             }
         }
@@ -336,10 +460,159 @@ private fun SettingsClickableRow(
     }
 }
 
+@Composable
+private fun FocusGoalDialog(
+    currentGoal: Int,
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    val presets = listOf(15, 25, 45, 60)
+    val isPreset = presets.contains(currentGoal)
+    var selectedOption by remember { mutableIntStateOf(if (isPreset) currentGoal else -1) }
+    var customText by remember { mutableStateOf(if (!isPreset) currentGoal.toString() else "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_goals_dialog_title)) },
+        text = {
+            Column(
+                modifier = Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                presets.forEach { minutes ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp)
+                            .selectable(
+                                selected = (selectedOption == minutes),
+                                onClick = { selectedOption = minutes },
+                                role = Role.RadioButton,
+                            )
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = (selectedOption == minutes),
+                            onClick = null,
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(text = "$minutes min / session")
+                    }
+                }
+
+                // --- Custom Option ---
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .selectable(
+                            selected = (selectedOption == -1),
+                            onClick = { selectedOption = -1 },
+                            role = Role.RadioButton,
+                        )
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = (selectedOption == -1),
+                        onClick = null,
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(text = stringResource(R.string.profile_goals_custom))
+                }
+
+                if (selectedOption == -1) {
+                    OutlinedTextField(
+                        value = customText,
+                        onValueChange = { customText = it.filter { char -> char.isDigit() } },
+                        label = { Text(stringResource(R.string.profile_goals_custom_placeholder)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val finalMinutes = if (selectedOption == -1) {
+                        customText.toIntOrNull() ?: currentGoal
+                    } else {
+                        selectedOption
+                    }
+                    onSelect(finalMinutes)
+                },
+                enabled = selectedOption != -1 || (customText.toIntOrNull()?.let { it > 0 } == true),
+            ) {
+                Text(stringResource(R.string.profile_action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.profile_action_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun AppearanceDialog(
+    currentMode: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    val modes = listOf("System default", "Light mode", "Dark mode")
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_theme_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.selectableGroup()) {
+                modes.forEach { mode ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .selectable(
+                                selected = (mode == currentMode),
+                                onClick = { onSelect(mode) },
+                                role = Role.RadioButton,
+                            )
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = (mode == currentMode),
+                            onClick = null,
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(text = mode)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.profile_action_cancel))
+            }
+        },
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
     FocusFlowTheme {
-        ProfileScreen()
+        ProfileContent(
+            profileData = ProfileData(),
+            onNavigateToEditProfile = {},
+            onToggleNotifications = {},
+            onSelectGoal = {},
+            onSelectAppearance = {},
+        )
     }
 }
