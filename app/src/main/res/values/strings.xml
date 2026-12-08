@@ -1,5 +1,4 @@
 <resources>
-
     <string name="app_name">FocusFlow</string>
 
     <string name="nav_today">Today</string>
@@ -45,4 +44,20 @@
     <string name="profile_security_info">Logged in with Email. Two-Factor Authentication is currently inactive.</string>
     <string name="profile_logged_out_toast">Logged out successfully</string>
     <string name="profile_saved_toast">Profile updated</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_login">Welcome Back</string>
+    <string name="auth_title_register">Create Account</string>
+    <string name="auth_subtitle_login">Sign in to continue your focus journey</string>
+    <string name="auth_subtitle_register">Join FocusFlow and achieve your goals</string>
+    <string name="auth_label_password">Password</string>
+    <string name="auth_label_confirm_password">Confirm Password</string>
+    <string name="auth_button_login">Sign In</string>
+    <string name="auth_button_register">Sign Up</string>
+    <string name="auth_switch_to_register">Don\'t have an account? Sign Up</string>
+    <string name="auth_switch_to_login">Already have an account? Sign In</string>
+    <string name="auth_error_email">Please enter a valid email address</string>
+    <string name="auth_error_password">Password must be at least 6 characters</string>
+    <string name="auth_error_confirm_password">Passwords do not match</string>
+    <string name="auth_error_name">Please enter your full name (max 100 chars)</string>
 </resources>
