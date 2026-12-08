@@ -96,6 +96,7 @@ fun ProfileScreen(
             onToggleNotifications = { enabled -> viewModel.setNotificationsEnabled(enabled) },
             onSelectGoal = { minutes -> viewModel.setDailyFocusGoal(minutes) },
             onSelectAppearance = { mode -> viewModel.setAppearanceMode(mode) },
+            onLogout = { viewModel.logout() },
             modifier = modifier,
         )
     }
@@ -108,6 +109,7 @@ private fun ProfileContent(
     onToggleNotifications: (Boolean) -> Unit,
     onSelectGoal: (Int) -> Unit,
     onSelectAppearance: (String) -> Unit,
+    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -208,6 +210,7 @@ private fun ProfileContent(
                             logoutToastText,
                             Toast.LENGTH_SHORT,
                         ).show()
+                        onLogout()
                     },
                 ) {
                     Text(
@@ -628,6 +631,7 @@ private fun ProfileScreenPreview() {
             onToggleNotifications = {},
             onSelectGoal = {},
             onSelectAppearance = {},
+            onLogout = {},
         )
     }
 }
