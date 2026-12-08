@@ -17,3 +17,6 @@ data object StatsRoute
 
 @Serializable
 data object ProfileRoute
+
+@Serializable
+data object ProfileEditRoute
