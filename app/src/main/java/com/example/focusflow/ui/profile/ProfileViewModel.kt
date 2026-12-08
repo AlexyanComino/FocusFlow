@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
+import com.example.focusflow.data.auth.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,7 @@ data class ProfileData(
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val dispatchers: DispatcherProvider,
+    private val authRepository: AuthRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
@@ -79,5 +81,11 @@ class ProfileViewModel @Inject constructor(
     fun setAppearanceMode(mode: String) {
         currentData = currentData.copy(appearanceMode = mode)
         _uiState.value = UiState.Success(currentData)
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            authRepository.signOut()
+        }
     }
 }

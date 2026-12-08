@@ -20,3 +20,6 @@ data object ProfileRoute
 
 @Serializable
 data object ProfileEditRoute
+
+@Serializable
+data object AuthRoute
