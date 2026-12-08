@@ -1,7 +1,9 @@
 package com.example.focusflow.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -10,9 +12,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -21,6 +25,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.focusflow.data.auth.AuthStatus
+import com.example.focusflow.ui.auth.AuthScreen
 import com.example.focusflow.ui.calendar.CalendarScreen
 import com.example.focusflow.ui.focus.FocusScreen
 import com.example.focusflow.ui.profile.ProfileEditScreen
@@ -30,48 +36,69 @@ import com.example.focusflow.ui.stats.StatsScreen
 import com.example.focusflow.ui.today.TodayScreen
 
 @Composable
-fun FocusFlowApp() {
+fun FocusFlowApp(
+    viewModel: MainViewModel = hiltViewModel(),
+) {
+    val authStatus by viewModel.authStatus.collectAsStateWithLifecycle()
     val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
 
-    val isTopLevelDestination = TopLevelDestination.entries.any { destination ->
-        currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
-    }
+    when (authStatus) {
+        AuthStatus.Loading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+        }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            if (isTopLevelDestination) {
-                FocusFlowBottomBar(navController)
+        AuthStatus.Unauthenticated -> {
+            AuthScreen()
+        }
+
+        is AuthStatus.Authenticated -> {
+            val backStackEntry by navController.currentBackStackEntryAsState()
+            val currentDestination = backStackEntry?.destination
+
+            val isTopLevelDestination = TopLevelDestination.entries.any { destination ->
+                currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
             }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = TodayRoute,
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            composable<TodayRoute> { TodayScreen() }
-            composable<CalendarRoute> { CalendarScreen() }
-            composable<FocusRoute> { FocusScreen() }
-            composable<StatsRoute> { StatsScreen() }
-            composable<ProfileRoute> { backStackEntry ->
-                val viewModel: ProfileViewModel = hiltViewModel(backStackEntry)
-                ProfileScreen(
-                    viewModel = viewModel,
-                    onNavigateToEditProfile = { navController.navigate(ProfileEditRoute) },
-                )
-            }
-            composable<ProfileEditRoute> { backStackEntry ->
-                val parentEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(ProfileRoute)
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                bottomBar = {
+                    if (isTopLevelDestination) {
+                        FocusFlowBottomBar(navController)
+                    }
+                },
+            ) { innerPadding ->
+                NavHost(
+                    navController = navController,
+                    startDestination = TodayRoute,
+                    modifier = Modifier.padding(innerPadding),
+                ) {
+                    composable<TodayRoute> { TodayScreen() }
+                    composable<CalendarRoute> { CalendarScreen() }
+                    composable<FocusRoute> { FocusScreen() }
+                    composable<StatsRoute> { StatsScreen() }
+                    composable<ProfileRoute> { backStackEntryParam ->
+                        val profileViewModel: ProfileViewModel = hiltViewModel(backStackEntryParam)
+                        ProfileScreen(
+                            viewModel = profileViewModel,
+                            onNavigateToEditProfile = { navController.navigate(ProfileEditRoute) },
+                        )
+                    }
+                    composable<ProfileEditRoute> { backStackEntryParam ->
+                        val parentEntry = remember(backStackEntryParam) {
+                            navController.getBackStackEntry(ProfileRoute)
+                        }
+                        val profileViewModel: ProfileViewModel = hiltViewModel(parentEntry)
+                        ProfileEditScreen(
+                            viewModel = profileViewModel,
+                            onNavigateBack = { navController.popBackStack() },
+                        )
+                    }
                 }
-                val viewModel: ProfileViewModel = hiltViewModel(parentEntry)
-                ProfileEditScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                )
             }
         }
     }
