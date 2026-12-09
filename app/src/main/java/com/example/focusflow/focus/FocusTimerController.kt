@@ -3,6 +3,7 @@ package com.example.focusflow.focus
 import android.content.Context
 import android.os.SystemClock
 import com.example.focusflow.core.DispatcherProvider
+import com.example.focusflow.data.SettingsStore
 import com.example.focusflow.domain.FocusConfig
 import com.example.focusflow.domain.FocusPhase
 import com.example.focusflow.domain.FocusTimerState
@@ -32,6 +33,7 @@ class FocusTimerController @Inject constructor(
     dispatchers: DispatcherProvider,
     private val sessions: WorkSessionRepository,
     private val wallClock: Clock,
+    private val settings: SettingsStore,
     @ApplicationContext context: Context,
 ) {
 
@@ -45,7 +47,7 @@ class FocusTimerController @Inject constructor(
     private var workStartedAt: Instant? = null
     private var lastPersist = 0L
 
-    private val _state = MutableStateFlow(FocusTimerState())
+    private val _state = MutableStateFlow(FocusTimerState(FocusConfig(workMinutes = settings.focusMinutes.value)))
     val state: StateFlow<FocusTimerState> = _state.asStateFlow()
 
     /** Emits the phase that just ended, so the service can alert the user. */
@@ -58,7 +60,12 @@ class FocusTimerController @Inject constructor(
     private val _now = MutableStateFlow(now())
     val clock: StateFlow<Long> = _now.asStateFlow()
 
-    fun configure(config: FocusConfig) = _state.update {
+    fun configure(config: FocusConfig) {
+        settings.setFocusMinutes(config.workMinutes) // remembered as the default work length
+        apply(config)
+    }
+
+    private fun apply(config: FocusConfig) = _state.update {
         // Only while idle, so a running phase is never cut short by a settings change.
         if (it.active) it else FocusTimerState(config = config)
     }

@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.data.Appearance
+import com.example.focusflow.data.labelRes
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.tasks.formatDuration
 import com.example.focusflow.ui.theme.FocusFlowTheme
@@ -91,8 +93,8 @@ fun ProfileScreen(
                 viewModel.setNotificationsEnabled(enabled)
                 if (enabled && Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
-            onSelectGoal = { minutes -> viewModel.setDailyFocusGoal(minutes) },
-            onSelectAppearance = { mode -> viewModel.setAppearanceMode(mode) },
+            onSelectGoal = { minutes -> viewModel.setFocusMinutes(minutes) },
+            onSelectAppearance = { mode -> viewModel.setAppearance(mode) },
             onLogout = { viewModel.logout() },
             modifier = modifier,
         )
@@ -105,7 +107,7 @@ private fun ProfileContent(
     onNavigateToEditProfile: () -> Unit,
     onToggleNotifications: (Boolean) -> Unit,
     onSelectGoal: (Int) -> Unit,
-    onSelectAppearance: (String) -> Unit,
+    onSelectAppearance: (Appearance) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -142,8 +144,8 @@ private fun ProfileContent(
         // --- Settings Section ---
         ProfileSettingsSection(
             notificationsEnabled = profileData.notificationsEnabled,
-            dailyFocusGoalMinutes = profileData.dailyFocusGoalMinutes,
-            appearanceMode = profileData.appearanceMode,
+            focusMinutes = profileData.focusMinutes,
+            appearance = profileData.appearance,
             onNotificationsChanged = onToggleNotifications,
             onGoalClick = { showGoalDialog = true },
             onThemeClick = { showThemeDialog = true },
@@ -172,7 +174,7 @@ private fun ProfileContent(
     // --- Dialogs ---
     if (showGoalDialog) {
         FocusGoalDialog(
-            currentGoal = profileData.dailyFocusGoalMinutes,
+            currentGoal = profileData.focusMinutes,
             onDismiss = { showGoalDialog = false },
             onSelect = { minutes ->
                 onSelectGoal(minutes)
@@ -183,7 +185,7 @@ private fun ProfileContent(
 
     if (showThemeDialog) {
         AppearanceDialog(
-            currentMode = profileData.appearanceMode,
+            currentMode = profileData.appearance,
             onDismiss = { showThemeDialog = false },
             onSelect = { mode ->
                 onSelectAppearance(mode)
@@ -358,8 +360,8 @@ private fun StatItem(
 @Composable
 private fun ProfileSettingsSection(
     notificationsEnabled: Boolean,
-    dailyFocusGoalMinutes: Int,
-    appearanceMode: String,
+    focusMinutes: Int,
+    appearance: Appearance,
     onNotificationsChanged: (Boolean) -> Unit,
     onGoalClick: () -> Unit,
     onThemeClick: () -> Unit,
@@ -392,7 +394,7 @@ private fun ProfileSettingsSection(
                 SettingsClickableRow(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.profile_option_goals),
-                    subtitle = "$dailyFocusGoalMinutes min / session",
+                    subtitle = stringResource(R.string.profile_focus_length_value, focusMinutes),
                     onClick = onGoalClick,
                 )
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -400,7 +402,7 @@ private fun ProfileSettingsSection(
                 SettingsClickableRow(
                     icon = Icons.Default.Settings,
                     title = stringResource(R.string.profile_option_theme),
-                    subtitle = appearanceMode,
+                    subtitle = stringResource(appearance.labelRes),
                     onClick = onThemeClick,
                 )
             }
@@ -512,7 +514,7 @@ private fun FocusGoalDialog(
                             onClick = null,
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(text = "$minutes min / session")
+                        Text(text = stringResource(R.string.profile_focus_length_value, minutes))
                     }
                 }
 
@@ -576,11 +578,11 @@ private fun FocusGoalDialog(
 
 @Composable
 private fun AppearanceDialog(
-    currentMode: String,
+    currentMode: Appearance,
     onDismiss: () -> Unit,
-    onSelect: (String) -> Unit,
+    onSelect: (Appearance) -> Unit,
 ) {
-    val modes = listOf("System default", "Light mode", "Dark mode")
+    val modes = Appearance.entries
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -605,7 +607,7 @@ private fun AppearanceDialog(
                             onClick = null,
                         )
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text(text = mode)
+                        Text(text = stringResource(mode.labelRes))
                     }
                 }
             }

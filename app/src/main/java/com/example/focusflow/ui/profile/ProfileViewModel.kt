@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
+import com.example.focusflow.data.Appearance
+import com.example.focusflow.data.SettingsStore
 import com.example.focusflow.data.auth.AuthRepository
+import com.example.focusflow.focus.FocusTimerController
 import com.example.focusflow.domain.ReminderScheduler
 import com.example.focusflow.domain.computeStats
 import com.example.focusflow.domain.workStreakDays
@@ -31,8 +34,8 @@ data class ProfileData(
     val totalFocusMinutes: Int = 0,
     val completedTasks: Int = 0,
     val notificationsEnabled: Boolean = true,
-    val dailyFocusGoalMinutes: Int = 25,
-    val appearanceMode: String = "System default",
+    val focusMinutes: Int = SettingsStore.DEFAULT_FOCUS_MINUTES,
+    val appearance: Appearance = Appearance.SYSTEM,
 )
 
 @HiltViewModel
@@ -43,12 +46,18 @@ class ProfileViewModel @Inject constructor(
     private val taskRepository: TaskRepository,
     private val sessionRepository: WorkSessionRepository,
     private val reminders: ReminderScheduler,
+    private val settings: SettingsStore,
+    private val timer: FocusTimerController,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
     val uiState: StateFlow<UiState<ProfileData>> = _uiState.asStateFlow()
 
-    private var currentData = ProfileData(notificationsEnabled = reminders.enabled)
+    private var currentData = ProfileData(
+        notificationsEnabled = reminders.enabled,
+        focusMinutes = settings.focusMinutes.value,
+        appearance = settings.appearance.value,
+    )
 
     init {
         loadProfile()
@@ -116,13 +125,16 @@ class ProfileViewModel @Inject constructor(
         _uiState.value = UiState.Success(currentData)
     }
 
-    fun setDailyFocusGoal(minutes: Int) {
-        currentData = currentData.copy(dailyFocusGoalMinutes = minutes)
+    /** Length of a focus session; applied to the timer when it is idle, and kept for next time. */
+    fun setFocusMinutes(minutes: Int) {
+        timer.configure(timer.state.value.config.copy(workMinutes = minutes))
+        currentData = currentData.copy(focusMinutes = minutes)
         _uiState.value = UiState.Success(currentData)
     }
 
-    fun setAppearanceMode(mode: String) {
-        currentData = currentData.copy(appearanceMode = mode)
+    fun setAppearance(value: Appearance) {
+        settings.setAppearance(value)
+        currentData = currentData.copy(appearance = value)
         _uiState.value = UiState.Success(currentData)
     }
 
