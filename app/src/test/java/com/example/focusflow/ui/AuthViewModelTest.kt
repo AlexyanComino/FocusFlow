@@ -59,6 +59,20 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun successClearsCredentialsAndSignUpMode() {
+        vm.toggleAuthMode()
+        fill()
+        vm.onNameChange("Ada")
+        vm.onConfirmPasswordChange("secret1")
+        vm.submit {}
+        with(vm.uiState.value) {
+            assertEquals("", password)
+            assertEquals("", email)
+            assertFalse(isSignUpMode)
+        }
+    }
+
+    @Test
     fun failureShowsMessage() {
         repo.result = Result.failure(AppError.Network())
         fill()

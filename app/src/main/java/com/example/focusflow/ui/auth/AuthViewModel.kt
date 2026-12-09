@@ -105,7 +105,12 @@ class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = false) }
 
             result.fold(
-                onSuccess = { onSuccess() },
+                onSuccess = {
+                    // The ViewModel outlives the sign-in screen: forget the credentials and the sign-up mode
+                    // so the next visit (after signing out) starts clean.
+                    _uiState.value = AuthUiState()
+                    onSuccess()
+                },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(errorMessage = error.localizedMessage ?: "Authentication failed.")
