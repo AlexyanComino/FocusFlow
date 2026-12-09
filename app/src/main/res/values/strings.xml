@@ -26,7 +26,9 @@
     <string name="profile_edit_change_photo">Change Avatar</string>
     <string name="profile_edit_pick_device_photo">Choose from Gallery</string>
     <string name="profile_label_name">Name</string>
-    <string name="profile_label_email">Email</string>
+    <string name="profile_label_weekly_goal">Weekly study goal (hours)</string>
+<string name="profile_save_failed_toast">Could not save profile</string>
+<string name="profile_label_email">Email</string>
     <string name="profile_label_bio">Bio</string>
     <string name="profile_action_save">Save</string>
     <string name="profile_action_cancel">Cancel</string>

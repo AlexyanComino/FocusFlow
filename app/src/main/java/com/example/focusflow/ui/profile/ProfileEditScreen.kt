@@ -38,7 +38,9 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -130,9 +132,11 @@ fun ProfileEditScreen(
 
         is UiState.Success -> ProfileEditContent(
             profileData = state.data,
-            onSave = { name, email, bio, avatarIndex, imageUri ->
-                viewModel.updateProfileDetails(name, email, bio, avatarIndex, imageUri)
-                onNavigateBack()
+            onSave = { name, goal, bio, avatarIndex, imageUri, onResult ->
+                viewModel.updateProfileDetails(name, goal, bio, avatarIndex, imageUri) { result ->
+                    onResult(result.isSuccess)
+                    if (result.isSuccess) onNavigateBack()
+                }
             },
             onNavigateBack = onNavigateBack,
             modifier = modifier,
@@ -144,13 +148,14 @@ fun ProfileEditScreen(
 @Composable
 private fun ProfileEditContent(
     profileData: ProfileData,
-    onSave: (String, String, String, Int, String?) -> Unit,
+    onSave: (String, Int, String, Int, String?, (Boolean) -> Unit) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(profileData.name) }
-    var email by remember { mutableStateOf(profileData.email) }
+    val email = profileData.email
+    var goalHours by remember { mutableStateOf((profileData.weeklyGoalMinutes / 60).toString()) }
     var bio by remember { mutableStateOf(profileData.bio) }
     var selectedAvatarIndex by remember { mutableIntStateOf(profileData.avatarIndex) }
     var selectedImageUri by remember { mutableStateOf(profileData.profileImageUri) }
@@ -216,10 +221,20 @@ private fun ProfileEditContent(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {},
+                readOnly = true,
                 label = { Text(stringResource(R.string.profile_label_email)) },
                 leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                 singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = goalHours,
+                onValueChange = { v -> if (v.length <= 3 && v.all(Char::isDigit)) goalHours = v },
+                label = { Text(stringResource(R.string.profile_label_weekly_goal)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -249,6 +264,7 @@ private fun ProfileEditContent(
             // --- Account & Security Section ---
             val passwordToastText = stringResource(R.string.profile_edit_password_toast)
             val profileSavedToastText = stringResource(R.string.profile_saved_toast)
+            val profileSaveFailedToastText = stringResource(R.string.profile_save_failed_toast)
 
             AccountSecurityCard(
                 onPasswordReset = {
@@ -265,14 +281,21 @@ private fun ProfileEditContent(
             // --- Save Button ---
             Button(
                 onClick = {
-                    onSave(name, email, bio, selectedAvatarIndex, selectedImageUri)
-                    Toast.makeText(
-                        context,
-                        profileSavedToastText,
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    onSave(
+                        name,
+                        goalHours.toInt() * 60,
+                        bio,
+                        selectedAvatarIndex,
+                        selectedImageUri,
+                    ) { ok ->
+                        Toast.makeText(
+                            context,
+                            if (ok) profileSavedToastText else profileSaveFailedToastText,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 },
-                enabled = name.isNotBlank() && email.isNotBlank(),
+                enabled = name.isNotBlank() && goalHours.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.profile_action_save))
@@ -415,7 +438,7 @@ private fun ProfileEditScreenPreview() {
     FocusFlowTheme {
         ProfileEditContent(
             profileData = ProfileData(),
-            onSave = { _, _, _, _, _ -> },
+            onSave = { _, _, _, _, _, _ -> },
             onNavigateBack = {},
         )
     }

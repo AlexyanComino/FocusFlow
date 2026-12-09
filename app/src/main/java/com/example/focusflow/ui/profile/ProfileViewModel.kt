@@ -5,17 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
 import com.example.focusflow.data.auth.AuthRepository
+import com.example.focusflow.data.profile.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 data class ProfileData(
-    val name: String = "Alex Morgan",
-    val email: String = "alex.morgan@focusflow.app",
+    val name: String = "",
+    val email: String = "",
+    val weeklyGoalMinutes: Int = 600,
     val bio: String = "Focus & Productivity Enthusiast",
     val avatarIndex: Int = 0,
     val profileImageUri: String? = null,
@@ -31,6 +32,7 @@ data class ProfileData(
 class ProfileViewModel @Inject constructor(
     private val dispatchers: DispatcherProvider,
     private val authRepository: AuthRepository,
+    private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
@@ -44,28 +46,43 @@ class ProfileViewModel @Inject constructor(
 
     private fun loadProfile() {
         viewModelScope.launch {
-            withContext(dispatchers.default) {
-                // Initial data load simulation
-            }
-            _uiState.value = UiState.Success(currentData)
+            profileRepository.getProfile()
+                .onSuccess {
+                    currentData = currentData.copy(
+                        name = it.displayName,
+                        email = it.email,
+                        weeklyGoalMinutes = it.weeklyGoalMinutes,
+                    )
+                    _uiState.value = UiState.Success(currentData)
+                }
+                .onFailure { _uiState.value = UiState.Error(it.message ?: "Could not load profile") }
         }
     }
 
+    /** Persists name and weekly goal; [onDone] gets the outcome so the UI can react. */
     fun updateProfileDetails(
         name: String,
-        email: String,
+        weeklyGoalMinutes: Int,
         bio: String,
         avatarIndex: Int,
         profileImageUri: String?,
+        onDone: (Result<Unit>) -> Unit,
     ) {
-        currentData = currentData.copy(
-            name = name.ifBlank { currentData.name },
-            email = email.ifBlank { currentData.email },
-            bio = bio,
-            avatarIndex = avatarIndex,
-            profileImageUri = profileImageUri,
-        )
-        _uiState.value = UiState.Success(currentData)
+        viewModelScope.launch {
+            val result = profileRepository.updateProfile(name, weeklyGoalMinutes)
+            if (result.isSuccess) {
+                // bio and avatar are not stored in `profiles` yet: kept in memory only.
+                currentData = currentData.copy(
+                    name = name.trim(),
+                    weeklyGoalMinutes = weeklyGoalMinutes,
+                    bio = bio,
+                    avatarIndex = avatarIndex,
+                    profileImageUri = profileImageUri,
+                )
+                _uiState.value = UiState.Success(currentData)
+            }
+            onDone(result)
+        }
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {
