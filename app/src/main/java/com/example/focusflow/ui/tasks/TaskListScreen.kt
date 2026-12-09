@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -51,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
 import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
+import com.example.focusflow.domain.TaskSuggestion
 import com.example.focusflow.domain.TaskSort
 import com.example.focusflow.domain.isOverdue
 import com.example.focusflow.domain.model.Task
@@ -59,6 +64,7 @@ import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
+import com.example.focusflow.ui.components.formatTime
 import com.example.focusflow.ui.components.toLocalDate
 import com.example.focusflow.ui.subjects.parseColor
 import java.time.Instant
@@ -115,6 +121,9 @@ fun TaskListScreen(
                     EmptyState(stringResource(R.string.tasks_no_match))
                 } else {
                     LazyColumn {
+                        items(content.suggestions, key = { "s" + it.task.id }) { suggestion ->
+                            SuggestionCard(suggestion, onAccept = { viewModel.acceptSuggestion(suggestion) }, onDismiss = { viewModel.dismissSuggestion(suggestion.task.id) })
+                        }
                         items(visible, key = { it.id }) { task ->
                             TaskRow(
                                 task = task,
@@ -127,6 +136,32 @@ fun TaskListScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionCard(suggestion: TaskSuggestion, onAccept: () -> Unit, onDismiss: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Text(stringResource(R.string.suggestion_title, suggestion.task.title), style = MaterialTheme.typography.titleSmall)
+            suggestion.blocks.forEach {
+                Text("${formatDate(it.start)} ${formatTime(it.start)} · ${formatDuration(it.minutes)}", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (suggestion.afterDeadline) {
+                Text(stringResource(R.string.suggestion_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            if (suggestion.unplacedMinutes > 0) {
+                Text(
+                    stringResource(R.string.suggestion_unplaced, formatDuration(suggestion.unplacedMinutes)),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.suggestion_dismiss)) }
+                Button(onClick = onAccept) { Text(stringResource(R.string.suggestion_accept)) }
             }
         }
     }

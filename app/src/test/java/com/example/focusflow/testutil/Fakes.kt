@@ -6,6 +6,7 @@ import com.example.focusflow.data.auth.AuthStatus
 import com.example.focusflow.domain.model.Priority
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
+import com.example.focusflow.domain.PlannedBlock
 import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskInput
 import com.example.focusflow.domain.model.TaskStatus
@@ -13,6 +14,8 @@ import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.model.WorkSession
+import com.example.focusflow.domain.repository.WorkSessionRepository
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,4 +63,14 @@ class FakeProjectRepository(val projects: List<Project> = emptyList()) : Project
     override suspend fun updateProject(id: String, name: String, subjectId: String?, dueAt: Instant?) =
         Result.success(Unit)
     override suspend fun deleteProject(id: String) = Result.success(Unit)
+}
+
+class FakeWorkSessionRepository(val sessions: MutableList<WorkSession> = mutableListOf()) : WorkSessionRepository {
+    override suspend fun getPlannedSessions(from: Instant, to: Instant) = Result.success(sessions.toList())
+    override suspend fun getSessionsForTask(taskId: String) = Result.success(sessions.filter { it.taskId == taskId })
+    override suspend fun planSessions(taskId: String, blocks: List<PlannedBlock>) = Result.success(Unit)
+    override suspend fun moveSession(id: String, block: PlannedBlock) = Result.success(Unit)
+    override suspend fun deleteSession(id: String) = Result.success(Unit)
+    override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int) = Result.success(Unit)
+    override suspend fun getAllSessions() = Result.success(sessions.toList())
 }

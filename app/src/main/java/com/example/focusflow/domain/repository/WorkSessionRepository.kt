@@ -17,4 +17,10 @@ interface WorkSessionRepository {
 
     /** Records time actually worked on a task (a completed session, planned or not). */
     suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int): Result<Unit>
+
+    /**
+     * Every session of the user, any status.
+     * shortcut: unbounded, restrict by date range when the history gets large.
+     */
+    suspend fun getAllSessions(): Result<List<WorkSession>>
 }

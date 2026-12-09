@@ -124,4 +124,8 @@ class WorkSessionRepositoryImpl @Inject constructor(
                 Unit
             }
         }
+
+    override suspend fun getAllSessions() = withContext(dispatchers.io) {
+        runCatchingApp { table.select().decodeList<WorkSessionDto>().map { it.toDomain() } }
+    }
 }

@@ -3,18 +3,23 @@ package com.example.focusflow.ui.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
+import com.example.focusflow.domain.PlanSuggester
 import com.example.focusflow.domain.PriorityCalculator
 import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
+import com.example.focusflow.domain.TaskSuggestion
 import com.example.focusflow.domain.TaskSort
 import com.example.focusflow.domain.filterAndSort
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
+import com.example.focusflow.domain.model.WorkSession
 import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.repository.WorkSessionRepository
+import java.time.Clock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -30,6 +35,7 @@ data class TaskListContent(
     val subjects: List<Subject>,
     val projects: List<Project>,
     val scores: Map<String, PriorityScore> = emptyMap(),
+    val suggestions: List<TaskSuggestion> = emptyList(),
     val filter: TaskFilter = TaskFilter(),
     val sort: TaskSort = TaskSort.SMART,
 ) {
@@ -42,6 +48,8 @@ class TaskListViewModel @Inject constructor(
     private val subjects: SubjectRepository,
     private val projects: ProjectRepository,
     private val priority: PriorityCalculator,
+    private val sessions: WorkSessionRepository,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<TaskListContent>>(UiState.Loading)
@@ -49,6 +57,9 @@ class TaskListViewModel @Inject constructor(
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
+
+    private val suggester = PlanSuggester()
+    private val dismissed = mutableSetOf<String>()
 
     init {
         load()
@@ -58,12 +69,24 @@ class TaskListViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch {
             runCatching {
-                Triple(tasks.getTasks().getOrThrow(), subjects.getSubjects().getOrThrow(), projects.getProjects().getOrThrow())
-            }.onSuccess { (t, s, p) ->
+                listOf(
+                    tasks.getTasks().getOrThrow(), subjects.getSubjects().getOrThrow(),
+                    projects.getProjects().getOrThrow(), sessions.getAllSessions().getOrThrow(),
+                )
+            }.onSuccess { r ->
+                @Suppress("UNCHECKED_CAST")
+                val t = r[0] as List<Task>
+                @Suppress("UNCHECKED_CAST")
+                val s = r[1] as List<Subject>
+                @Suppress("UNCHECKED_CAST")
+                val p = r[2] as List<Project>
+                @Suppress("UNCHECKED_CAST")
+                val all = r[3] as List<WorkSession>
+                val scores = scoresOf(t)
                 val previous = (_uiState.value as? UiState.Success)?.data
                 _uiState.value = UiState.Success(
                     TaskListContent(
-                        t, s, p, scoresOf(t),
+                        t, s, p, scores, suggestionsOf(t, all, scores),
                         previous?.filter ?: TaskFilter(), previous?.sort ?: TaskSort.SMART,
                     ),
                 )
@@ -76,6 +99,22 @@ class TaskListViewModel @Inject constructor(
 
     /** Recomputes scores as time passes, which can reorder the smart view. */
     fun refreshScores() = updateContent { it.copy(scores = scoresOf(it.tasks)) }
+
+    private fun suggestionsOf(t: List<Task>, all: List<WorkSession>, scores: Map<String, PriorityScore>) =
+        suggester.suggest(t, all, scores, clock.instant(), clock.zone).filter { it.task.id !in dismissed }
+
+    fun dismissSuggestion(taskId: String) {
+        dismissed += taskId
+        updateContent { it.copy(suggestions = it.suggestions.filter { s -> s.task.id != taskId }) }
+    }
+
+    fun acceptSuggestion(suggestion: TaskSuggestion) {
+        viewModelScope.launch {
+            sessions.planSessions(suggestion.task.id, suggestion.blocks)
+                .onSuccess { load() }
+                .onFailure { _messages.send(it.message.orEmpty()) }
+        }
+    }
 
     private fun scoresOf(list: List<Task>) = list.associate { it.id to priority.score(it) }
 

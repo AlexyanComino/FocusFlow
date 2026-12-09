@@ -8,6 +8,7 @@ import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.testutil.FakeProjectRepository
 import com.example.focusflow.testutil.FakeSubjectRepository
 import com.example.focusflow.testutil.FakeTaskRepository
+import com.example.focusflow.testutil.FakeWorkSessionRepository
 import com.example.focusflow.testutil.MainDispatcherRule
 import com.example.focusflow.testutil.task
 import com.example.focusflow.ui.tasks.TaskListViewModel
@@ -26,21 +27,21 @@ class TaskListViewModelTest {
 
     @Test
     fun loadsTasks() {
-        val vm = TaskListViewModel(FakeTaskRepository(listOf(task("a"), task("b"))), FakeSubjectRepository(), FakeProjectRepository(), calc)
+        val vm = TaskListViewModel(FakeTaskRepository(listOf(task("a"), task("b"))), FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC())
         assertEquals(2, content(vm).tasks.size)
     }
 
     @Test
     fun loadFailureBecomesError() {
         val tasks = FakeTaskRepository().apply { failure = AppError.Network() }
-        val vm = TaskListViewModel(tasks, FakeSubjectRepository(), FakeProjectRepository(), calc)
+        val vm = TaskListViewModel(tasks, FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC())
         assertTrue(vm.uiState.value is UiState.Error)
     }
 
     @Test
     fun completingUpdatesListImmediately() {
         val a = task("a")
-        val vm = TaskListViewModel(FakeTaskRepository(listOf(a)), FakeSubjectRepository(), FakeProjectRepository(), calc)
+        val vm = TaskListViewModel(FakeTaskRepository(listOf(a)), FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC())
         vm.setDone(a, true)
         assertEquals(TaskStatus.DONE, content(vm).tasks.single().status)
     }
@@ -49,7 +50,7 @@ class TaskListViewModelTest {
     fun failedCompletionIsReverted() {
         val a = task("a")
         val repo = FakeTaskRepository(listOf(a))
-        val vm = TaskListViewModel(repo, FakeSubjectRepository(), FakeProjectRepository(), calc)
+        val vm = TaskListViewModel(repo, FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC())
         repo.failure = AppError.Network()
         vm.setDone(a, true)
         assertEquals(TaskStatus.TODO, content(vm).tasks.single().status)
@@ -59,7 +60,7 @@ class TaskListViewModelTest {
     fun filterHidesNonMatchingTasksAndSurvivesReload() {
         val vm = TaskListViewModel(
             FakeTaskRepository(listOf(task("a"), task("b", TaskStatus.DONE))),
-            FakeSubjectRepository(), FakeProjectRepository(), calc,
+            FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC(),
         )
         vm.setFilter(TaskFilter(status = TaskStatus.DONE))
         vm.load()
