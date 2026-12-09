@@ -116,6 +116,10 @@ algorithm and plan suggester) and a `data` layer (Supabase implementations). See
 ./gradlew connectedDebugAndroidTest  # UI flow tests on a device or emulator, using in-memory fakes
 ```
 
+`RealBackendTest` checks the real repositories and Row Level Security against your Supabase project.
+It writes data, so it is opt-in (`-Pandroid.testInstrumentationRunnerArguments.realBackend=true`) and
+needs two pre-created test accounts; see the comment at the top of the file.
+
 ## Release build
 
 `./gradlew assembleRelease` builds a minified APK. To sign it, add the keystore details to
