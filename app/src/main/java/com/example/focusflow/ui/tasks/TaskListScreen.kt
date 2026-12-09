@@ -1,6 +1,15 @@
 package com.example.focusflow.ui.tasks
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChipDefaults
+import com.example.focusflow.domain.model.Priority
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -45,7 +52,6 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +81,6 @@ import com.example.focusflow.ui.components.toLocalDate
 import com.example.focusflow.ui.subjects.parseColor
 import java.time.Instant
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,7 +115,12 @@ fun TaskListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNewTask) {
+            FloatingActionButton(
+                onClick = onNewTask,
+                shape = RoundedCornerShape(16.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.task_add))
             }
         },
@@ -172,11 +182,16 @@ private fun FirstRunGuide(hasSubject: Boolean, onOpenSubjects: () -> Unit, onNew
 
 @Composable
 private fun SuggestionCard(suggestion: TaskSuggestion, onAccept: () -> Unit, onDismiss: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Column(Modifier.padding(12.dp)) {
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.suggestion_title, suggestion.task.title), style = MaterialTheme.typography.titleSmall)
             suggestion.blocks.forEach {
-                Text("${formatDate(it.start)} ${formatTime(it.start)} · ${formatDuration(it.minutes)}", style = MaterialTheme.typography.bodyMedium)
+                Text("${formatDate(it.start)} ${formatTime(it.start)} · ${formatDuration(it.minutes)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (suggestion.afterDeadline) {
                 Text(stringResource(R.string.suggestion_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -188,9 +203,9 @@ private fun SuggestionCard(suggestion: TaskSuggestion, onAccept: () -> Unit, onD
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Row(Modifier.align(Alignment.End)) {
+            Row(Modifier.align(Alignment.End).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.suggestion_dismiss)) }
-                Button(onClick = onAccept) { Text(stringResource(R.string.suggestion_accept)) }
+                Button(onClick = onAccept, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.suggestion_accept)) }
             }
         }
     }
@@ -205,7 +220,7 @@ private fun FilterBar(
     val f = content.filter
     val all = stringResource(R.string.filter_all)
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MenuChip(
@@ -254,6 +269,12 @@ private fun <T> MenuChip(
             selected = selected != null,
             onClick = { open = true },
             label = { Text(selected?.let { "$label: $it" } ?: label) },
+            shape = RoundedCornerShape(10.dp),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true, selected = selected != null,
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+            ),
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (text, value) ->
@@ -265,6 +286,7 @@ private fun <T> MenuChip(
 
 private const val URGENT_SCORE = 0.7
 
+/** The rule on the row's left edge: taller and bolder as the task gets more pressing. */
 @Composable
 fun TaskRow(
     task: Task,
@@ -276,53 +298,53 @@ fun TaskRow(
     onClick: () -> Unit,
 ) {
     val done = task.status == TaskStatus.DONE
-    ListItem(
-        modifier = modifier.clickable(onClick = onClick),
-        leadingContent = {
-            SubjectDot(subjectColor)
-        },
-        headlineContent = {
-            Text(task.title, textDecoration = if (done) TextDecoration.LineThrough else null)
-        },
-        supportingContent = {
-            val parts = listOfNotNull(task.dueAt?.let { formatDate(it) }, formatDuration(task.estimatedMinutes))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PriorityChip(task.priority)
-                    Text(parts.joinToString(" · "), color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
-                }
-                if (overdue) {
-                    Text(stringResource(R.string.task_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
-                } else if (score != null && !done) {
-                    val badge = when {
-                        task.dueAt?.toLocalDate() == LocalDate.now() -> R.string.task_due_today
-                        score.score >= URGENT_SCORE -> R.string.task_urgent
-                        else -> null
-                    }
-                    badge?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium) }
-                }
-                if (score != null) {
+    val colors = MaterialTheme.colorScheme
+    val weight = score?.score?.toFloat() ?: when (task.priority) {
+        Priority.HIGH -> 1f
+        Priority.MEDIUM -> 0.6f
+        Priority.LOW -> 0.3f
+    }
+    val ruleColor = when {
+        done -> colors.outlineVariant
+        overdue -> colors.error
+        weight >= URGENT_SCORE -> colors.primary
+        else -> colors.outline
+    }
+    val meta = listOfNotNull(task.dueAt?.let { formatDate(it) }, formatDuration(task.estimatedMinutes)).joinToString(" · ")
+    val badge = when {
+        done -> null
+        overdue -> R.string.task_overdue
+        score != null && task.dueAt?.toLocalDate() == LocalDate.now() -> R.string.task_due_today
+        score != null && score.score >= URGENT_SCORE -> R.string.task_urgent
+        else -> null
+    }
+    Row(
+        modifier.clickable(onClick = onClick).padding(start = 20.dp, end = 8.dp).height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).height(48.dp), contentAlignment = Alignment.BottomStart) {
+            Box(Modifier.width(3.dp).fillMaxHeight(weight.coerceIn(0.25f, 1f)).background(ruleColor, RoundedCornerShape(2.dp)))
+        }
+        Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                task.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (done) colors.onSurfaceVariant else colors.onSurface,
+                textDecoration = if (done) TextDecoration.LineThrough else null,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SubjectDot(subjectColor, size = 8.dp)
+                Text(meta, style = MaterialTheme.typography.labelSmall, color = if (overdue) colors.error else colors.onSurfaceVariant)
+                badge?.let {
                     Text(
-                        stringResource(
-                            R.string.task_score_breakdown,
-                            (score.urgency * 100).roundToInt(),
-                            (score.importance * 100).roundToInt(),
-                            (score.pressure * 100).roundToInt(),
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        stringResource(it),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (overdue) colors.error else colors.primary,
                     )
                 }
             }
-        },
-        trailingContent = {
-            val label = stringResource(if (done) R.string.task_mark_todo else R.string.task_mark_done, task.title)
-            Checkbox(checked = done, onCheckedChange = onToggle, modifier = Modifier.semantics { contentDescription = label })
-        },
-        colors = if (overdue) {
-            ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
-        } else {
-            ListItemDefaults.colors()
-        },
-    )
+        }
+        val label = stringResource(if (done) R.string.task_mark_todo else R.string.task_mark_done, task.title)
+        Checkbox(checked = done, onCheckedChange = onToggle, modifier = Modifier.semantics { contentDescription = label })
+    }
 }

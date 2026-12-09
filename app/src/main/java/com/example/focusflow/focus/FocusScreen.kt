@@ -5,7 +5,16 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,10 +79,32 @@ fun FocusScreen(
                         FocusPhase.LONG_BREAK -> R.string.focus_phase_long_break
                     },
                 ),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text("%02d:%02d".format(seconds / 60, seconds % 60), style = MaterialTheme.typography.displayLarge)
-            Text(stringResource(R.string.focus_cycles, timer.completedWork), style = MaterialTheme.typography.bodyMedium)
+            val c = timer.config
+            val totalMs = 60_000L * when (timer.phase) {
+                FocusPhase.WORK -> c.workMinutes
+                FocusPhase.SHORT_BREAK -> c.breakMinutes
+                FocusPhase.LONG_BREAK -> c.longBreakMinutes
+            }
+            val track = MaterialTheme.colorScheme.outlineVariant
+            val ink = MaterialTheme.colorScheme.primary
+            Box(Modifier.padding(vertical = 16.dp).size(288.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+                    val inset = stroke.width / 2
+                    val arc = Size(size.width - stroke.width, size.height - stroke.width)
+                    drawArc(track, 0f, 360f, false, Offset(inset, inset), arc, style = stroke)
+                    drawArc(ink, -90f, 360f * (remaining.toFloat() / totalMs).coerceIn(0f, 1f), false, Offset(inset, inset), arc, style = stroke)
+                }
+                Text("%02d:%02d".format(seconds / 60, seconds % 60), style = MaterialTheme.typography.displayLarge)
+            }
+            Text(
+                stringResource(R.string.focus_cycles, timer.completedWork),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             DropdownField(
                 label = stringResource(R.string.focus_task),
@@ -85,16 +116,16 @@ fun FocusScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
-                    !timer.active -> Button(onClick = ::startWithPermission, enabled = selected != null) {
+                    !timer.active -> Button(onClick = ::startWithPermission, enabled = selected != null, shape = RoundedCornerShape(12.dp)) {
                         Text(stringResource(R.string.focus_start))
                     }
-                    timer.running -> OutlinedButton(onClick = viewModel::pause) { Text(stringResource(R.string.focus_pause)) }
-                    else -> Button(onClick = viewModel::resume) { Text(stringResource(R.string.focus_resume)) }
+                    timer.running -> OutlinedButton(onClick = viewModel::pause, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.focus_pause)) }
+                    else -> Button(onClick = viewModel::resume, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.focus_resume)) }
                 }
                 if (timer.active) {
-                    OutlinedButton(onClick = viewModel::stop) { Text(stringResource(R.string.focus_stop)) }
+                    OutlinedButton(onClick = viewModel::stop, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.focus_stop)) }
                     if (timer.phase != FocusPhase.WORK) {
-                        OutlinedButton(onClick = viewModel::skipBreak) { Text(stringResource(R.string.focus_skip_break)) }
+                        OutlinedButton(onClick = viewModel::skipBreak, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.focus_skip_break)) }
                     }
                 }
             }

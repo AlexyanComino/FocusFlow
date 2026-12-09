@@ -1,6 +1,8 @@
 package com.example.focusflow.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,12 +22,11 @@ import com.example.focusflow.ui.theme.FocusFlowTheme
 @Composable
 fun PriorityChip(priority: Priority, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (priority) {
-        Priority.HIGH -> colors.errorContainer to colors.onErrorContainer
-        Priority.MEDIUM -> colors.secondaryContainer to colors.onSecondaryContainer
-        Priority.LOW -> colors.surfaceVariant to colors.onSurfaceVariant
-    }
-    Surface(modifier, shape = RoundedCornerShape(8.dp), color = container, contentColor = content) {
+    val content = if (priority == Priority.HIGH) colors.onSurface else colors.onSurfaceVariant
+    Surface(
+        modifier, shape = RoundedCornerShape(6.dp), color = Color.Transparent, contentColor = content,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
         Text(
             stringResource(priority.labelRes),
             Modifier.padding(horizontal = 8.dp, vertical = 2.dp),

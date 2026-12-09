@@ -12,24 +12,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Indigo80, onPrimary = IndigoOn80,
-    primaryContainer = IndigoContainer80, onPrimaryContainer = IndigoOnContainer80,
-    secondary = Slate80, secondaryContainer = SlateContainer80, onSecondaryContainer = SlateOnContainer80,
-    tertiary = Rose80, tertiaryContainer = RoseContainer80, onTertiaryContainer = RoseOnContainer80,
+    primary = InkBlueLight, onPrimary = Night,
+    primaryContainer = InkBlueContainerDark, onPrimaryContainer = Chalk,
+    secondary = ChalkSecondary, secondaryContainer = NightHigh, onSecondaryContainer = Chalk,
+    tertiary = ChalkSecondary, tertiaryContainer = NightHigh, onTertiaryContainer = Chalk,
+    background = Night, onBackground = Chalk, surface = Night, onSurface = Chalk,
+    surfaceVariant = NightRaised, onSurfaceVariant = ChalkSecondary,
+    surfaceContainerLowest = Night, surfaceContainerLow = NightRaised, surfaceContainer = NightRaised,
+    surfaceContainerHigh = NightHigh, surfaceContainerHighest = NightHigh,
+    outline = ChalkSecondary, outlineVariant = NightHairline,
+    error = SignalLight, onError = Night, errorContainer = SignalContainerDark, onErrorContainer = SignalLight,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Indigo40, onPrimary = IndigoOn40,
-    primaryContainer = IndigoContainer40, onPrimaryContainer = IndigoOnContainer40,
-    secondary = Slate40, secondaryContainer = SlateContainer40, onSecondaryContainer = SlateOnContainer40,
-    tertiary = Rose40, tertiaryContainer = RoseContainer40, onTertiaryContainer = RoseOnContainer40,
+    primary = InkBlue, onPrimary = Paper,
+    primaryContainer = InkBlueContainer, onPrimaryContainer = InkBlue,
+    secondary = InkSecondary, secondaryContainer = PaperHigh, onSecondaryContainer = Ink,
+    tertiary = InkSecondary, tertiaryContainer = PaperHigh, onTertiaryContainer = Ink,
+    background = Paper, onBackground = Ink, surface = Paper, onSurface = Ink,
+    surfaceVariant = PaperRaised, onSurfaceVariant = InkSecondary,
+    surfaceContainerLowest = Paper, surfaceContainerLow = PaperRaised, surfaceContainer = PaperRaised,
+    surfaceContainerHigh = PaperHigh, surfaceContainerHighest = PaperHigh,
+    outline = InkSecondary, outlineVariant = Hairline,
+    error = Signal, onError = Paper, errorContainer = SignalContainer, onErrorContainer = Signal,
 )
 
 @Composable
 fun FocusFlowTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Off by default: the wallpaper palette would replace the brand. Android 12+ only.
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
