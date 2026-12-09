@@ -1,6 +1,7 @@
 package com.example.focusflow.data.auth
 
 import com.example.focusflow.BuildConfig
+import com.example.focusflow.core.AppError
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.data.remote.toAppError
 import io.github.jan.supabase.auth.Auth
@@ -86,6 +87,12 @@ class AuthRepositoryImpl @Inject constructor(
                 auth.signUpWith(Email) {
                     this.email = email
                     this.password = password
+                }
+                // With email confirmation on, Supabase creates the user but returns no session.
+                if (auth.currentSessionOrNull() == null) {
+                    return@withContext Result.failure(
+                        AppError.Validation("Account created. Confirm your email, then sign in."),
+                    )
                 }
                 _authStatus.value = AuthStatus.Authenticated(email = email, name = name)
                 Result.success(Unit)
