@@ -29,7 +29,6 @@ data class TaskListContent(
     val tasks: List<Task>,
     val subjects: List<Subject>,
     val projects: List<Project>,
-    val filter: TaskFilter = TaskFilter(),
     val scores: Map<String, PriorityScore> = emptyMap(),
     val filter: TaskFilter = TaskFilter(),
     val sort: TaskSort = TaskSort.SMART,
