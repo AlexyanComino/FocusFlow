@@ -2,6 +2,8 @@ package com.example.focusflow.di
 
 import com.example.focusflow.core.DefaultDispatcherProvider
 import com.example.focusflow.core.DispatcherProvider
+import com.example.focusflow.domain.ReminderScheduler
+import com.example.focusflow.reminders.AlarmReminderScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -17,6 +19,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindDispatcherProvider(impl: DefaultDispatcherProvider): DispatcherProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindReminderScheduler(impl: AlarmReminderScheduler): ReminderScheduler
 
     companion object {
         @Provides

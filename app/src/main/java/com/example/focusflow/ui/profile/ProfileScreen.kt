@@ -1,6 +1,10 @@
 package com.example.focusflow.ui.profile
 
+import android.Manifest
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,11 +79,17 @@ fun ProfileScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Android 13+: reminders need the notification permission; asked when the toggle is turned on.
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     UiStateContent(uiState, onRetry = viewModel::loadProfile, modifier = modifier) { data ->
         ProfileContent(
             profileData = data,
             onNavigateToEditProfile = onNavigateToEditProfile,
-            onToggleNotifications = { enabled -> viewModel.setNotificationsEnabled(enabled) },
+            onToggleNotifications = { enabled ->
+                viewModel.setNotificationsEnabled(enabled)
+                if (enabled && Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
             onSelectGoal = { minutes -> viewModel.setDailyFocusGoal(minutes) },
             onSelectAppearance = { mode -> viewModel.setAppearanceMode(mode) },
             onLogout = { viewModel.logout() },

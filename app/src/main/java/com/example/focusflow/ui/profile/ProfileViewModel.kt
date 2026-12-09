@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
 import com.example.focusflow.data.auth.AuthRepository
+import com.example.focusflow.domain.ReminderScheduler
 import com.example.focusflow.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -33,12 +34,13 @@ class ProfileViewModel @Inject constructor(
     private val dispatchers: DispatcherProvider,
     private val authRepository: AuthRepository,
     private val profileRepository: ProfileRepository,
+    private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
     val uiState: StateFlow<UiState<ProfileData>> = _uiState.asStateFlow()
 
-    private var currentData = ProfileData()
+    private var currentData = ProfileData(notificationsEnabled = reminders.enabled)
 
     init {
         loadProfile()
@@ -87,6 +89,8 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {
+        // Turning off cancels scheduled reminders; turning on schedules again when the task list loads.
+        reminders.setEnabled(enabled)
         currentData = currentData.copy(notificationsEnabled = enabled)
         _uiState.value = UiState.Success(currentData)
     }

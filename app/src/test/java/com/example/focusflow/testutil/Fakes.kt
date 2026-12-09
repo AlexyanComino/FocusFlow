@@ -74,3 +74,11 @@ class FakeWorkSessionRepository(val sessions: MutableList<WorkSession> = mutable
     override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int) = Result.success(Unit)
     override suspend fun getAllSessions() = Result.success(sessions.toList())
 }
+
+class FakeReminderScheduler : com.example.focusflow.domain.ReminderScheduler {
+    private var on = true
+    override val enabled: Boolean get() = on
+    var scheduled: List<com.example.focusflow.domain.Reminder> = emptyList()
+    override fun setEnabled(enabled: Boolean) { on = enabled }
+    override fun schedule(reminders: List<com.example.focusflow.domain.Reminder>) { scheduled = reminders }
+}

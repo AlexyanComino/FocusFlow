@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.PlanSuggester
+import com.example.focusflow.domain.ReminderScheduler
+import com.example.focusflow.domain.buildReminders
 import com.example.focusflow.domain.PriorityCalculator
 import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
@@ -50,6 +52,7 @@ class TaskListViewModel @Inject constructor(
     private val priority: PriorityCalculator,
     private val sessions: WorkSessionRepository,
     private val clock: Clock,
+    private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<TaskListContent>>(UiState.Loading)
@@ -83,6 +86,7 @@ class TaskListViewModel @Inject constructor(
                 @Suppress("UNCHECKED_CAST")
                 val all = r[3] as List<WorkSession>
                 val scores = scoresOf(t)
+                reminders.schedule(buildReminders(t, all, clock.instant()))
                 val previous = (_uiState.value as? UiState.Success)?.data
                 _uiState.value = UiState.Success(
                     TaskListContent(
