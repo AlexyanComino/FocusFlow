@@ -12,4 +12,7 @@ interface TaskRepository {
     suspend fun createTask(input: TaskInput): Result<Unit>
     suspend fun updateTask(id: String, input: TaskInput): Result<Unit>
     suspend fun deleteTask(id: String): Result<Unit>
+
+    /** Marks the task done or back to todo; the database maintains `completed_at`. */
+    suspend fun setTaskDone(id: String, done: Boolean): Result<Unit>
 }

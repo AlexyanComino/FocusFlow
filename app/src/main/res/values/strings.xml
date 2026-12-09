@@ -113,4 +113,14 @@
     <string name="priority_high">High</string>
     <string name="task_delete_title">Delete this task?</string>
     <string name="task_delete_message">This also deletes its planned and recorded work sessions.</string>
+    <string name="tasks_no_match">No task matches these filters.</string>
+    <string name="task_overdue">Overdue</string>
+    <string name="filter_all">All</string>
+    <string name="filter_status">Status</string>
+    <string name="status_todo">To do</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_done">Done</string>
+    <string name="sort_label">Sort</string>
+    <string name="sort_due">Due date</string>
+    <string name="sort_priority">Priority</string>
 </resources>

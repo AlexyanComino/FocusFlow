@@ -127,4 +127,11 @@ class TaskRepositoryImpl @Inject constructor(
             Unit
         }
     }
+
+    override suspend fun setTaskDone(id: String, done: Boolean) = withContext(dispatchers.io) {
+        runCatchingApp {
+            table.update({ set("status", if (done) "done" else "todo") }) { filter { eq("id", id) } }
+            Unit
+        }
+    }
 }

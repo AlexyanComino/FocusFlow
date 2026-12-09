@@ -2,38 +2,63 @@ package com.example.focusflow.ui.tasks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.domain.TaskFilter
+import com.example.focusflow.domain.TaskSort
+import com.example.focusflow.domain.isOverdue
 import com.example.focusflow.domain.model.Task
+import com.example.focusflow.domain.model.TaskStatus
+import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
 import com.example.focusflow.ui.subjects.parseColor
+import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +71,8 @@ fun TaskListScreen(
     viewModel: TaskListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
 
     Scaffold(
@@ -64,15 +91,27 @@ fun TaskListScreen(
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.task_add))
             }
         },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         UiStateContent(state, onRetry = viewModel::load, modifier = Modifier.padding(padding)) { content ->
-            if (content.tasks.isEmpty()) {
-                EmptyState(stringResource(R.string.tasks_empty))
-            } else {
-                LazyColumn {
-                    items(content.tasks, key = { it.id }) { task ->
-                        TaskRow(task, content.subjects.firstOrNull { it.id == task.subjectId }?.color) {
-                            onOpenTask(task.id)
+            val now = remember(content) { Instant.now() }
+            Column {
+                FilterBar(content, viewModel::setFilter, viewModel::setSort)
+                val visible = content.visibleTasks
+                if (content.tasks.isEmpty()) {
+                    EmptyState(stringResource(R.string.tasks_empty))
+                } else if (visible.isEmpty()) {
+                    EmptyState(stringResource(R.string.tasks_no_match))
+                } else {
+                    LazyColumn {
+                        items(visible, key = { it.id }) { task ->
+                            TaskRow(
+                                task = task,
+                                subjectColor = content.subjects.firstOrNull { it.id == task.subjectId }?.color,
+                                overdue = task.isOverdue(now),
+                                onToggle = { viewModel.setDone(task, it) },
+                                onClick = { onOpenTask(task.id) },
+                            )
                         }
                     }
                 }
@@ -82,22 +121,106 @@ fun TaskListScreen(
 }
 
 @Composable
-fun TaskRow(task: Task, subjectColor: String?, onClick: () -> Unit) {
+private fun FilterBar(
+    content: TaskListContent,
+    onFilter: (TaskFilter) -> Unit,
+    onSort: (TaskSort) -> Unit,
+) {
+    val f = content.filter
+    val all = stringResource(R.string.filter_all)
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MenuChip(
+            label = stringResource(R.string.filter_status),
+            selected = f.status?.let { stringResource(it.labelRes) },
+            options = listOf(all to null) + TaskStatus.entries.map { stringResource(it.labelRes) to it },
+        ) { onFilter(f.copy(status = it)) }
+        MenuChip(
+            label = stringResource(R.string.subjects_title),
+            selected = content.subjects.firstOrNull { it.id == f.subjectId }?.name,
+            options = listOf(all to null) + content.subjects.map { it.name to it.id },
+        ) { onFilter(f.copy(subjectId = it)) }
+        MenuChip(
+            label = stringResource(R.string.projects_title),
+            selected = content.projects.firstOrNull { it.id == f.projectId }?.name,
+            options = listOf(all to null) + content.projects.map { it.name to it.id },
+        ) { onFilter(f.copy(projectId = it)) }
+        MenuChip(
+            label = stringResource(R.string.task_label_type),
+            selected = f.type?.let { stringResource(it.labelRes) },
+            options = listOf(all to null) + TaskType.entries.map { stringResource(it.labelRes) to it },
+        ) { onFilter(f.copy(type = it)) }
+        MenuChip(
+            label = stringResource(R.string.sort_label),
+            selected = stringResource(if (content.sort == TaskSort.DUE_DATE) R.string.sort_due else R.string.sort_priority),
+            options = listOf(
+                stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
+                stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
+            ),
+        ) { onSort(it ?: TaskSort.DUE_DATE) }
+    }
+}
+
+/** [selected] is the label of the active option, or null when nothing restricts the list. */
+@Composable
+private fun <T> MenuChip(
+    label: String,
+    selected: String?,
+    options: List<Pair<String, T?>>,
+    onSelect: (T?) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = selected != null,
+            onClick = { open = true },
+            label = { Text(selected?.let { "$label: $it" } ?: label) },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { (text, value) ->
+                DropdownMenuItem(text = { Text(text) }, onClick = { onSelect(value); open = false })
+            }
+        }
+    }
+}
+
+@Composable
+fun TaskRow(
+    task: Task,
+    subjectColor: String?,
+    overdue: Boolean,
+    onToggle: (Boolean) -> Unit,
+    onClick: () -> Unit,
+) {
+    val done = task.status == TaskStatus.DONE
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = {
-            Spacer(
-                Modifier.size(12.dp).background(subjectColor?.let(::parseColor) ?: Color.Gray, CircleShape),
-            )
+            Spacer(Modifier.size(12.dp).background(subjectColor?.let(::parseColor) ?: Color.Gray, CircleShape))
         },
-        headlineContent = { Text(task.title) },
+        headlineContent = {
+            Text(task.title, textDecoration = if (done) TextDecoration.LineThrough else null)
+        },
         supportingContent = {
             val parts = listOfNotNull(
                 task.dueAt?.let { formatDate(it) },
                 stringResource(task.priority.labelRes),
                 formatDuration(task.estimatedMinutes),
             )
-            Text(parts.joinToString(" · "))
+            Column {
+                Text(parts.joinToString(" · "), color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
+                if (overdue) {
+                    Text(stringResource(R.string.task_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        },
+        trailingContent = { Checkbox(checked = done, onCheckedChange = onToggle) },
+        colors = if (overdue) {
+            ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+        } else {
+            ListItemDefaults.colors()
         },
     )
 }

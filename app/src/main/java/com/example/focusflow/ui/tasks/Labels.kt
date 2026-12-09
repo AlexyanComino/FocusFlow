@@ -3,6 +3,7 @@ package com.example.focusflow.ui.tasks
 import androidx.annotation.StringRes
 import com.example.focusflow.R
 import com.example.focusflow.domain.model.Priority
+import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.TaskType
 
 @get:StringRes
@@ -19,6 +20,14 @@ val Priority.labelRes: Int
         Priority.LOW -> R.string.priority_low
         Priority.MEDIUM -> R.string.priority_medium
         Priority.HIGH -> R.string.priority_high
+    }
+
+@get:StringRes
+val TaskStatus.labelRes: Int
+    get() = when (this) {
+        TaskStatus.TODO -> R.string.status_todo
+        TaskStatus.IN_PROGRESS -> R.string.status_in_progress
+        TaskStatus.DONE -> R.string.status_done
     }
 
 fun formatDuration(minutes: Int): String = when {
