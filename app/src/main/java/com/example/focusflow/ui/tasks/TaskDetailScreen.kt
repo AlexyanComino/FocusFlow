@@ -98,6 +98,13 @@ fun TaskDetailScreen(
                     task.dueAt?.let { "${formatDate(it)} ${formatTime(it)}" } ?: stringResource(R.string.due_date_none),
                 )
                 DetailRow(R.string.task_label_estimate_short, formatDuration(task.estimatedMinutes))
+                PlanningSection(
+                    task = task,
+                    sessions = detail.sessions,
+                    onPlan = viewModel::plan,
+                    onMove = viewModel::move,
+                    onDelete = viewModel::deleteSession,
+                )
             }
         }
     }

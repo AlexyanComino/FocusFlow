@@ -130,4 +130,13 @@
     <string name="calendar_previous_week">Previous week</string>
     <string name="calendar_next_week">Next week</string>
     <string name="calendar_today">Today</string>
+    <string name="planning_title">Planned work sessions</string>
+    <string name="planning_remaining">Still to plan: %1$s</string>
+    <string name="planning_add">Plan a session</string>
+    <string name="planning_move">Move session</string>
+    <string name="planning_duration">Duration (minutes)</string>
+    <string name="planning_max_block">Max session length (minutes)</string>
+    <string name="planning_split">Split the remaining time, one session per day</string>
+    <string name="planning_split_preview">%1$d sessions for %2$s</string>
+    <string name="planning_after_deadline">This session ends after the deadline.</string>
 </resources>
