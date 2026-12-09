@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,7 +49,6 @@ import com.example.focusflow.ui.subjects.parseColor
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import java.util.Locale
 
 private val HourHeight = 56.dp
 private val TimeColumnWidth = 40.dp
@@ -102,7 +102,7 @@ private fun WeekGrid(content: CalendarContent, onOpenTask: (String) -> Unit) {
             days.forEach { day ->
                 val isToday = day == content.today
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), fontSize = 11.sp)
+                    Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalConfiguration.current.locales[0]), fontSize = 11.sp)
                     Text(
                         day.dayOfMonth.toString(),
                         style = MaterialTheme.typography.labelLarge,
