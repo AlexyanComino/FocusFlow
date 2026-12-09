@@ -1,0 +1,68 @@
+package com.example.focusflow.ui
+
+import com.example.focusflow.core.AppError
+import com.example.focusflow.testutil.FakeAuthRepository
+import com.example.focusflow.testutil.MainDispatcherRule
+import com.example.focusflow.ui.auth.AuthViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class AuthViewModelTest {
+    @get:Rule val main = MainDispatcherRule()
+    private val repo = FakeAuthRepository()
+    private val vm = AuthViewModel(repo)
+
+    private fun fill(email: String = "a@b.co", password: String = "secret1") {
+        vm.onEmailChange(email)
+        vm.onPasswordChange(password)
+    }
+
+    @Test
+    fun invalidEmailIsRejectedWithoutCallingRepository() {
+        fill(email = "nope")
+        var called = false
+        vm.submit { called = true }
+        assertFalse(called)
+        assertEquals("Please enter a valid email address.", vm.uiState.value.errorMessage)
+        assertNull(repo.lastSignIn)
+    }
+
+    @Test
+    fun shortPasswordIsRejected() {
+        fill(password = "123")
+        vm.submit {}
+        assertEquals("Password must be at least 6 characters.", vm.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun signUpRequiresMatchingPasswords() {
+        fill()
+        vm.toggleAuthMode()
+        vm.onNameChange("Ada")
+        vm.onConfirmPasswordChange("other")
+        vm.submit {}
+        assertEquals("Passwords do not match.", vm.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun successfulSignInCallsCallback() {
+        fill()
+        var called = false
+        vm.submit { called = true }
+        assertTrue(called)
+        assertEquals("a@b.co" to "secret1", repo.lastSignIn)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun failureShowsMessage() {
+        repo.result = Result.failure(AppError.Network())
+        fill()
+        vm.submit {}
+        assertEquals(AppError.Network().message, vm.uiState.value.errorMessage)
+    }
+}

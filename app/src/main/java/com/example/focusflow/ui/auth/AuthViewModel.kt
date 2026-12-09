@@ -1,6 +1,5 @@
 package com.example.focusflow.ui.auth
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.data.auth.AuthRepository
@@ -11,6 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+// android.util.Patterns is not available in JVM unit tests.
+private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 data class AuthUiState(
     val isSignUpMode: Boolean = false,
@@ -70,7 +72,7 @@ class AuthViewModel @Inject constructor(
     fun submit(onSuccess: () -> Unit) {
         val state = _uiState.value
 
-        if (state.email.isBlank() || !Patterns.EMAIL_ADDRESS.matcher(state.email).matches()) {
+        if (state.email.isBlank() || !EMAIL_REGEX.matches(state.email)) {
             _uiState.update { it.copy(errorMessage = "Please enter a valid email address.") }
             return
         }

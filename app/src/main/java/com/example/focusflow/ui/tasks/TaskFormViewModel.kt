@@ -3,7 +3,6 @@ package com.example.focusflow.ui.tasks
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
@@ -12,7 +11,6 @@ import com.example.focusflow.domain.model.TaskInput
 import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
-import com.example.focusflow.ui.navigation.TaskFormRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +31,7 @@ class TaskFormViewModel @Inject constructor(
     private val projects: ProjectRepository,
 ) : ViewModel() {
 
-    private val taskId = savedStateHandle.toRoute<TaskFormRoute>().taskId
+    private val taskId = savedStateHandle.get<String>("taskId") // TaskFormRoute.taskId; toRoute() needs Android Bundle in tests
 
     private val _uiState = MutableStateFlow<UiState<TaskFormContent>>(UiState.Loading)
     val uiState: StateFlow<UiState<TaskFormContent>> = _uiState.asStateFlow()
