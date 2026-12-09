@@ -63,3 +63,13 @@ fun computeStats(
             .mapValues { (_, v) -> v.sumOf { it.first.second } },
     )
 }
+
+data class ProjectProgress(val projectId: String, val name: String, val done: Int, val total: Int) {
+    val fraction: Float get() = if (total == 0) 0f else done / total.toFloat()
+}
+
+fun projectProgress(projects: List<com.example.focusflow.domain.model.Project>, tasks: List<Task>): List<ProjectProgress> =
+    projects.map { p ->
+        val own = tasks.filter { it.projectId == p.id }
+        ProjectProgress(p.id, p.name, own.count { it.status == TaskStatus.DONE }, own.size)
+    }

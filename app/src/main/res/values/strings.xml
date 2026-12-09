@@ -175,4 +175,8 @@
     <string name="stats_weekly_goal">Weekly goal</string>
     <string name="stats_no_goal">No weekly goal set. You can set one in your profile.</string>
     <string name="stats_goal_progress">%1$s of %2$s</string>
+    <string name="stats_chart_week">Minutes worked this week</string>
+    <string name="stats_chart_subjects">Time by subject</string>
+    <string name="stats_chart_projects">Project progress</string>
+    <string name="stats_no_data">No data yet. Finish a focus session to see it here.</string>
 </resources>

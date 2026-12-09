@@ -60,3 +60,21 @@ class StatsCalculatorTest {
         assertEquals(mapOf<String?, Int>("math" to 30), s.minutesBySubject)
     }
 }
+
+class ProjectProgressTest {
+    @Test
+    fun countsDoneTasksPerProject() {
+        val projects = listOf(
+            com.example.focusflow.domain.model.Project("p", "P", null, null),
+            com.example.focusflow.domain.model.Project("empty", "E", null, null),
+        )
+        val tasks = listOf(
+            task("a", TaskStatus.DONE).copy(projectId = "p"),
+            task("b").copy(projectId = "p"),
+            task("c"),
+        )
+        val result = projectProgress(projects, tasks)
+        assertEquals(0.5f, result[0].fraction, 0f)
+        assertEquals(0f, result[1].fraction, 0f)
+    }
+}

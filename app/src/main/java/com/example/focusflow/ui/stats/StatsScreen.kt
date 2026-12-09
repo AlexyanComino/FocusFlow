@@ -39,7 +39,8 @@ fun StatsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
 
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_stats)) }) }) { padding ->
-        UiStateContent(state, onRetry = viewModel::load, modifier = Modifier.padding(padding)) { stats ->
+        UiStateContent(state, onRetry = viewModel::load, modifier = Modifier.padding(padding)) { content ->
+            val stats = content.stats
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -59,6 +60,18 @@ fun StatsScreen(
                     }
                 }
                 GoalCard(stats)
+                StatCard(R.string.stats_chart_week) { WeekBarChart(stats.dailyMinutes) }
+                StatCard(R.string.stats_chart_subjects) { SubjectBreakdown(stats.minutesBySubject, content.subjects) }
+                StatCard(R.string.stats_chart_projects) {
+                    if (content.projects.isEmpty()) {
+                        Text(stringResource(R.string.stats_no_data))
+                    } else {
+                        content.projects.forEach { p ->
+                            Text("${p.name} · ${p.done}/${p.total}", style = MaterialTheme.typography.bodyMedium)
+                            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
             }
         }
     }
