@@ -79,3 +79,67 @@ class PlanSuggesterTest {
         assertTrue(suggest(listOf(t), listOf(planned("2026-01-13T09:00:00Z", 60, "a"))).isEmpty())
     }
 }
+
+class PlanSuggesterEdgeCasesTest {
+    private val paris = java.time.ZoneId.of("Europe/Paris")
+    private val suggester = PlanSuggester()
+
+    private fun scores(tasks: List<com.example.focusflow.domain.model.Task>, overdue: Boolean = false) =
+        tasks.associate { it.id to PriorityScore(0.9, overdue, 0.9, 1.0, 0.5) }
+
+    @Test
+    fun manyTasksDueSameDayRespectDailyLimit() {
+        val now = Instant.parse("2026-01-12T07:00:00Z")
+        val due = now.plus(Duration.ofDays(2))
+        val tasks = (1..6).map { task("t$it").copy(estimatedMinutes = 90, dueAt = due) }
+        val blocks = suggester.suggest(tasks, emptyList(), scores(tasks), now, ZoneOffset.UTC).flatMap { it.blocks }
+        val perDay = blocks.groupBy { it.start.atZone(ZoneOffset.UTC).toLocalDate() }.mapValues { (_, v) -> v.sumOf { it.minutes } }
+        assertTrue(perDay.values.all { it <= 240 })
+        // No two blocks overlap
+        val sorted = blocks.sortedBy { it.start }
+        sorted.zipWithNext().forEach { (a, b) -> assertTrue(!a.start.plusSeconds(a.minutes * 60L).isAfter(b.start)) }
+    }
+
+    @Test
+    fun hugeEstimateIsPartiallyPlacedAndReported() {
+        val now = Instant.parse("2026-01-12T07:00:00Z")
+        val t = task("a").copy(estimatedMinutes = 3000, dueAt = now.plus(Duration.ofDays(2)))
+        val s = suggester.suggest(listOf(t), emptyList(), scores(listOf(t)), now, ZoneOffset.UTC).single()
+        assertTrue(s.unplacedMinutes > 0)
+        assertTrue(s.blocks.all { !it.start.plusSeconds(it.minutes * 60L).isAfter(t.dueAt) })
+    }
+
+    @Test
+    fun zeroEstimateAndDoneTasksAreIgnored() {
+        val now = Instant.parse("2026-01-12T07:00:00Z")
+        val zero = task("z").copy(estimatedMinutes = 0, dueAt = now.plus(Duration.ofDays(1)))
+        val done = task("d", com.example.focusflow.domain.model.TaskStatus.DONE).copy(dueAt = now.plus(Duration.ofDays(1)))
+        val tasks = listOf(zero, done)
+        assertTrue(suggester.suggest(tasks, emptyList(), scores(tasks), now, ZoneOffset.UTC).isEmpty())
+    }
+
+    @Test
+    fun taskWithoutScoreOrDueDateIsNotSuggested() {
+        val now = Instant.parse("2026-01-12T07:00:00Z")
+        val t = task("a")
+        assertTrue(suggester.suggest(listOf(t), emptyList(), emptyMap(), now, ZoneOffset.UTC).isEmpty())
+    }
+
+    @Test
+    fun slotsFollowLocalWindowAcrossDstChange() {
+        // Sunday 2026-03-29 is the spring-forward day in Paris: 09:00 local is 07:00Z (UTC+2), not 08:00Z.
+        val now = Instant.parse("2026-03-28T20:00:00Z")
+        val t = task("a").copy(estimatedMinutes = 60, dueAt = now.plus(Duration.ofDays(3)))
+        val start = suggester.suggest(listOf(t), emptyList(), scores(listOf(t)), now, paris).single().blocks.single().start
+        assertEquals(9, start.atZone(paris).hour)
+        assertEquals(Instant.parse("2026-03-29T07:00:00Z"), start)
+    }
+
+    @Test
+    fun overdueTaskStartsAtNextQuarterHour() {
+        val now = Instant.parse("2026-01-12T10:07:00Z")
+        val t = task("a").copy(estimatedMinutes = 60, dueAt = now.minus(Duration.ofDays(2)))
+        val s = suggester.suggest(listOf(t), emptyList(), scores(listOf(t), overdue = true), now, ZoneOffset.UTC).single()
+        assertEquals(Instant.parse("2026-01-12T10:15:00Z"), s.blocks.single().start)
+    }
+}
