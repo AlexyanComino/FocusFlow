@@ -73,3 +73,18 @@ fun projectProgress(projects: List<com.example.focusflow.domain.model.Project>, 
         val own = tasks.filter { it.projectId == p.id }
         ProjectProgress(p.id, p.name, own.count { it.status == TaskStatus.DONE }, own.size)
     }
+
+/**
+ * Consecutive days, ending today, with at least one completed work session. A day without work
+ * yet does not break a streak that reached yesterday.
+ */
+fun workStreakDays(sessions: List<WorkSession>, now: Instant, zone: ZoneId): Int {
+    val days = sessions
+        .filter { it.status == SessionStatus.COMPLETED && (it.actualMinutes ?: 0) > 0 }
+        .mapNotNull { it.startedAt?.atZone(zone)?.toLocalDate() }
+        .toSet()
+    var day = now.atZone(zone).toLocalDate().let { if (it in days) it else it.minusDays(1) }
+    var streak = 0
+    while (day in days) { streak++; day = day.minusDays(1) }
+    return streak
+}

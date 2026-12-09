@@ -6,6 +6,12 @@ import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
 import com.example.focusflow.data.auth.AuthRepository
 import com.example.focusflow.domain.ReminderScheduler
+import com.example.focusflow.domain.computeStats
+import com.example.focusflow.domain.workStreakDays
+import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.repository.WorkSessionRepository
+import java.time.Instant
+import java.time.ZoneId
 import com.example.focusflow.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -18,12 +24,12 @@ data class ProfileData(
     val name: String = "",
     val email: String = "",
     val weeklyGoalMinutes: Int = 600,
-    val bio: String = "Focus & Productivity Enthusiast",
+    val bio: String = "",
     val avatarIndex: Int = 0,
     val profileImageUri: String? = null,
-    val streakDays: Int = 7,
-    val focusHours: String = "12.5h",
-    val completedTasks: Int = 42,
+    val streakDays: Int = 0,
+    val totalFocusMinutes: Int = 0,
+    val completedTasks: Int = 0,
     val notificationsEnabled: Boolean = true,
     val dailyFocusGoalMinutes: Int = 25,
     val appearanceMode: String = "System default",
@@ -34,6 +40,8 @@ class ProfileViewModel @Inject constructor(
     private val dispatchers: DispatcherProvider,
     private val authRepository: AuthRepository,
     private val profileRepository: ProfileRepository,
+    private val taskRepository: TaskRepository,
+    private val sessionRepository: WorkSessionRepository,
     private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
@@ -56,6 +64,19 @@ class ProfileViewModel @Inject constructor(
                         email = it.email,
                         weeklyGoalMinutes = it.weeklyGoalMinutes,
                     )
+                    // The headline numbers are best effort: a failure here must not hide the profile.
+                    val tasks = taskRepository.getTasks().getOrNull()
+                    val sessions = sessionRepository.getAllSessions().getOrNull()
+                    if (tasks != null && sessions != null) {
+                        val now = Instant.now()
+                        val zone = ZoneId.systemDefault()
+                        val stats = computeStats(tasks, sessions, it.weeklyGoalMinutes, now, zone)
+                        currentData = currentData.copy(
+                            streakDays = workStreakDays(sessions, now, zone),
+                            totalFocusMinutes = stats.totalMinutes,
+                            completedTasks = stats.completedTotal,
+                        )
+                    }
                     _uiState.value = UiState.Success(currentData)
                 }
                 .onFailure { _uiState.value = UiState.Error(it.message ?: "Could not load profile") }

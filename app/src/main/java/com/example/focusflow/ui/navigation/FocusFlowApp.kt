@@ -2,7 +2,9 @@ package com.example.focusflow.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -75,6 +77,8 @@ fun FocusFlowApp(
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                // Screens with a top app bar add the status bar inset themselves; the two without one do it below.
+                contentWindowInsets = WindowInsets(0),
                 bottomBar = {
                     if (isTopLevelDestination) {
                         FocusFlowBottomBar(navController)
@@ -118,11 +122,12 @@ fun FocusFlowApp(
                     composable<CalendarRoute> {
                         CalendarScreen(onOpenTask = { navController.navigate(TaskDetailRoute(it)) })
                     }
-                    composable<FocusRoute> { FocusScreen() }
+                    composable<FocusRoute> { FocusScreen(Modifier.statusBarsPadding()) }
                     composable<StatsRoute> { StatsScreen() }
                     composable<ProfileRoute> { backStackEntryParam ->
                         val profileViewModel: ProfileViewModel = hiltViewModel(backStackEntryParam)
                         ProfileScreen(
+                            modifier = Modifier.statusBarsPadding(),
                             viewModel = profileViewModel,
                             onNavigateToEditProfile = { navController.navigate(ProfileEditRoute) },
                         )

@@ -42,7 +42,7 @@ fun <T> UiStateContent(
             Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
 
-        is UiState.Success -> content(state.data)
+        is UiState.Success -> Box(modifier) { content(state.data) }
     }
 }
 

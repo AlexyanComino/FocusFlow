@@ -59,6 +59,17 @@ class StatsCalculatorTest {
         val s = computeStats(tasks, listOf(done("2026-01-14T08:00:00Z")), 600, now, ZoneOffset.UTC)
         assertEquals(mapOf<String?, Int>("math" to 30), s.minutesBySubject)
     }
+
+    @Test
+    fun streakCountsConsecutiveDaysEndingTodayOrYesterday() {
+        val days = listOf(done("2026-01-14T08:00:00Z"), done("2026-01-13T08:00:00Z"), done("2026-01-11T08:00:00Z"))
+        assertEquals(2, workStreakDays(days, now, ZoneOffset.UTC))
+        // nothing yet today: yesterday's streak is still alive
+        assertEquals(1, workStreakDays(listOf(done("2026-01-13T08:00:00Z")), now, ZoneOffset.UTC))
+        // a gap of a full day breaks it
+        assertEquals(0, workStreakDays(listOf(done("2026-01-12T08:00:00Z")), now, ZoneOffset.UTC))
+        assertEquals(0, workStreakDays(emptyList(), now, ZoneOffset.UTC))
+    }
 }
 
 class ProjectProgressTest {

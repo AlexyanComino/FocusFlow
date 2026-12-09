@@ -69,6 +69,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
 import com.example.focusflow.ui.components.UiStateContent
+import com.example.focusflow.ui.tasks.formatDuration
 import com.example.focusflow.ui.theme.FocusFlowTheme
 
 @Composable
@@ -134,7 +135,7 @@ private fun ProfileContent(
         // --- Stats Summary Card ---
         ProfileStatsCard(
             streakDays = profileData.streakDays,
-            focusHours = profileData.focusHours,
+            totalFocusMinutes = profileData.totalFocusMinutes,
             completedTasks = profileData.completedTasks,
         )
 
@@ -302,7 +303,7 @@ private fun ProfileHeader(
 @Composable
 private fun ProfileStatsCard(
     streakDays: Int,
-    focusHours: String,
+    totalFocusMinutes: Int,
     completedTasks: Int,
 ) {
     Card(
@@ -324,7 +325,7 @@ private fun ProfileStatsCard(
                 label = stringResource(R.string.profile_stat_streak),
             )
             StatItem(
-                value = "⏱️ $focusHours",
+                value = "⏱️ ${formatDuration(totalFocusMinutes)}",
                 label = stringResource(R.string.profile_stat_focus),
             )
             StatItem(
