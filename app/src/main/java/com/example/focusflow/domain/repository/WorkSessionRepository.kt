@@ -14,4 +14,7 @@ interface WorkSessionRepository {
     suspend fun planSessions(taskId: String, blocks: List<PlannedBlock>): Result<Unit>
     suspend fun moveSession(id: String, block: PlannedBlock): Result<Unit>
     suspend fun deleteSession(id: String): Result<Unit>
+
+    /** Records time actually worked on a task (a completed session, planned or not). */
+    suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int): Result<Unit>
 }

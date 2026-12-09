@@ -53,3 +53,14 @@ class FocusTimerTest {
         assertEquals(10 * minute, idle.start(0).elapsed(10 * minute))
     }
 }
+
+class InterruptedMinutesTest {
+    @Test
+    fun creditsTimeUntilLastSeen() = assertEquals(12, interruptedMinutes(0, 12 * 60_000 + 5_000, 25))
+
+    @Test
+    fun isCappedAtPhaseLength() = assertEquals(25, interruptedMinutes(0, 90 * 60_000L, 25))
+
+    @Test
+    fun neverNegative() = assertEquals(0, interruptedMinutes(10_000, 0, 25))
+}

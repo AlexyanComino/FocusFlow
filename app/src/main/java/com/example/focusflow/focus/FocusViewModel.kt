@@ -39,6 +39,7 @@ class FocusViewModel @Inject constructor(
     }
 
     fun load() {
+        controller.recoverInterrupted()
         viewModelScope.launch {
             _tasks.value = tasks.getTasks().fold(
                 onSuccess = { list -> UiState.Success(list.filter { it.status != TaskStatus.DONE }) },
@@ -54,7 +55,7 @@ class FocusViewModel @Inject constructor(
     fun configure(config: FocusConfig) = controller.configure(config)
 
     fun start() {
-        controller.start()
+        controller.start(selectedTask.value?.id ?: return)
         FocusTimerService.start(context)
     }
 

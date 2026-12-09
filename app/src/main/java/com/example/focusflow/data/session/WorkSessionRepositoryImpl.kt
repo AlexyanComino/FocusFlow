@@ -38,6 +38,14 @@ internal data class PlannedSessionInsertDto(
     @SerialName("planned_minutes") val plannedMinutes: Int,
 )
 
+@Serializable
+internal data class CompletedSessionInsertDto(
+    @SerialName("task_id") val taskId: String,
+    val status: String,
+    @SerialName("started_at") val startedAt: String,
+    @SerialName("actual_minutes") val actualMinutes: Int,
+)
+
 private fun PlannedBlock.validated(): PlannedBlock {
     if (minutes <= 0) throw AppError.Validation("A session must last more than 0 minutes.")
     return this
@@ -107,4 +115,13 @@ class WorkSessionRepositoryImpl @Inject constructor(
             Unit
         }
     }
+
+    override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int) =
+        withContext(dispatchers.io) {
+            runCatchingApp {
+                if (minutes <= 0) throw AppError.Validation("Nothing to record.")
+                table.insert(CompletedSessionInsertDto(taskId, "completed", startedAt.toString(), minutes))
+                Unit
+            }
+        }
 }

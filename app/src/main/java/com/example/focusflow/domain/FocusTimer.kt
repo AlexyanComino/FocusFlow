@@ -58,3 +58,11 @@ data class FocusTimerState(
     /** Whether the running phase has reached its end. */
     fun isFinished(now: Long) = running && now >= endsAt
 }
+
+/**
+ * Minutes to credit for a focus phase that was cut off (app killed): from its start until the last
+ * time we saw it alive, at most [capMinutes].
+ * shortcut: time spent paused before the kill is counted, which slightly over-credits.
+ */
+fun interruptedMinutes(startedAtMillis: Long, lastSeenMillis: Long, capMinutes: Int): Int =
+    ((lastSeenMillis - startedAtMillis) / 60_000).toInt().coerceIn(0, capMinutes)

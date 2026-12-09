@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.domain.model.SessionStatus
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
 import com.example.focusflow.ui.components.formatTime
@@ -98,6 +99,12 @@ fun TaskDetailScreen(
                     task.dueAt?.let { "${formatDate(it)} ${formatTime(it)}" } ?: stringResource(R.string.due_date_none),
                 )
                 DetailRow(R.string.task_label_estimate_short, formatDuration(task.estimatedMinutes))
+                DetailRow(
+                    R.string.task_time_worked,
+                    formatDuration(
+                        detail.sessions.filter { it.status == SessionStatus.COMPLETED }.sumOf { it.actualMinutes ?: 0 },
+                    ),
+                )
                 PlanningSection(
                     task = task,
                     sessions = detail.sessions,
