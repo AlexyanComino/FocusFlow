@@ -1,7 +1,5 @@
 # FocusFlow
 
-[![CI](https://github.com/AlexyanComino/FocusFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexyanComino/FocusFlow/actions/workflows/ci.yml)
-
 **A smart study planner designed to help students organize their workload, manage deadlines, and improve their productivity.**
 
 ## Overview

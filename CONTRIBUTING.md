@@ -17,6 +17,6 @@ One commit per feature or fix.
 ./gradlew assembleDebug lintDebug testDebugUnitTest
 ```
 
-Use a JDK 17+ (Android Studio's bundled JBR works). CI runs the same command. Supabase secrets are
+Use a JDK 17+ (Android Studio's bundled JBR works). Supabase secrets are
 not needed to build; see the README to run against a real backend. Architecture notes are in
 `docs/architecture.md`.
