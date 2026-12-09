@@ -22,6 +22,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.focusflow.R
@@ -41,8 +43,11 @@ fun WeekBarChart(dailyMinutes: List<Int>, modifier: Modifier = Modifier) {
     val max = dailyMinutes.max().toFloat()
     val color = MaterialTheme.colorScheme.primary
     val locale = LocalConfiguration.current.locales[0]
+    val description = dailyMinutes.mapIndexed { i, m ->
+        "${DayOfWeek.of(i + 1).getDisplayName(TextStyle.FULL, locale)}: ${m} min"
+    }.joinToString(", ")
     Column(modifier) {
-        Canvas(Modifier.fillMaxWidth().height(140.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = description }) {
             val slot = size.width / dailyMinutes.size
             val barWidth = slot * 0.6f
             dailyMinutes.forEachIndexed { i, m ->

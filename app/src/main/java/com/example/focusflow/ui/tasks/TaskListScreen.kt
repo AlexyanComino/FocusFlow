@@ -47,6 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -128,6 +130,7 @@ fun TaskListScreen(
                         }
                         items(visible, key = { it.id }) { task ->
                             TaskRow(
+                                modifier = Modifier.animateItem(),
                                 task = task,
                                 subjectColor = content.subjects.firstOrNull { it.id == task.subjectId }?.color,
                                 overdue = task.isOverdue(now),
@@ -263,6 +266,7 @@ private const val URGENT_SCORE = 0.7
 @Composable
 fun TaskRow(
     task: Task,
+    modifier: Modifier = Modifier,
     subjectColor: String?,
     overdue: Boolean,
     score: PriorityScore?,
@@ -271,7 +275,7 @@ fun TaskRow(
 ) {
     val done = task.status == TaskStatus.DONE
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = onClick),
         leadingContent = {
             Spacer(Modifier.size(12.dp).background(subjectColor?.let(::parseColor) ?: Color.Gray, CircleShape))
         },
@@ -310,7 +314,10 @@ fun TaskRow(
                 }
             }
         },
-        trailingContent = { Checkbox(checked = done, onCheckedChange = onToggle) },
+        trailingContent = {
+            val label = stringResource(if (done) R.string.task_mark_todo else R.string.task_mark_done, task.title)
+            Checkbox(checked = done, onCheckedChange = onToggle, modifier = Modifier.semantics { contentDescription = label })
+        },
         colors = if (overdue) {
             ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
         } else {

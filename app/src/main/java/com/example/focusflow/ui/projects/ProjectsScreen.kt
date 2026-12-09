@@ -98,6 +98,7 @@ fun ProjectsScreen(
                 LazyColumn {
                     items(content.projects, key = { it.id }) { project ->
                         ProjectRow(
+                            modifier = Modifier.animateItem(),
                             project = project,
                             subjectName = content.subjects.firstOrNull { it.id == project.subjectId }?.name,
                             onClick = { onOpenProject(project.id) },
@@ -145,13 +146,14 @@ fun ProjectsScreen(
 @Composable
 private fun ProjectRow(
     project: Project,
+    modifier: Modifier,
     subjectName: String?,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

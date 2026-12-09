@@ -196,4 +196,6 @@
     <string name="reminders_channel">Reminders</string>
     <string name="reminder_deadline">"%1$s" is due soon.</string>
     <string name="reminder_session">Time to work on "%1$s".</string>
+    <string name="task_mark_done">Mark %1$s as done</string>
+    <string name="task_mark_todo">Mark %1$s as not done</string>
 </resources>

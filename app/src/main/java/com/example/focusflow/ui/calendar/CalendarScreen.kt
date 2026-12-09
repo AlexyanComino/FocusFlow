@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -159,13 +160,13 @@ private fun CalendarBlock(item: CalendarItem, content: CalendarContent, onOpenTa
             .padding(horizontal = 1.dp)
             .fillMaxWidth()
             .height((HourHeight * (item.durationMinutes / 60f)).coerceAtLeast(20.dp))
-            .background(if (isDeadline) color else color.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+            .background(color, RoundedCornerShape(4.dp))
             .clickable { onOpenTask(item.taskId) },
     ) {
         Text(
             (if (isDeadline) "⏰ " else "") + item.title,
             fontSize = 9.sp,
-            color = Color.White,
+            color = if (color.luminance() > 0.5f) Color.Black else Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(2.dp),

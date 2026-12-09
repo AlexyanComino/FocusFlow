@@ -2,7 +2,8 @@ package com.example.focusflow.ui.subjects
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,7 +103,7 @@ fun SubjectsScreen(
             } else {
                 LazyColumn {
                     items(subjects, key = { it.id }) { subject ->
-                        SubjectRow(subject, onEdit = { editing = subject }, onDelete = { deleting = subject })
+                        SubjectRow(subject, Modifier.animateItem(), onEdit = { editing = subject }, onDelete = { deleting = subject })
                     }
                 }
             }
@@ -137,9 +141,9 @@ fun SubjectsScreen(
 }
 
 @Composable
-private fun SubjectRow(subject: Subject, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun SubjectRow(subject: Subject, modifier: Modifier, onEdit: () -> Unit, onDelete: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.size(20.dp).background(parseColor(subject.color), CircleShape))
@@ -175,19 +179,27 @@ private fun SubjectDialog(
                     label = { Text(stringResource(R.string.profile_label_name)) },
                     singleLine = true,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                     SubjectColors.forEach { hex ->
-                        Spacer(
+                        // 40dp touch target around a 28dp swatch.
+                        Box(
                             Modifier
-                                .size(28.dp)
-                                .background(parseColor(hex), CircleShape)
-                                .border(
-                                    width = if (hex == color) 3.dp else 0.dp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    shape = CircleShape,
-                                )
-                                .clickable { color = hex },
-                        )
+                                .size(40.dp)
+                                .selectable(selected = hex == color, role = Role.RadioButton, onClick = { color = hex })
+                                .semantics { contentDescription = hex },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Spacer(
+                                Modifier
+                                    .size(28.dp)
+                                    .background(parseColor(hex), CircleShape)
+                                    .border(
+                                        width = if (hex == color) 3.dp else 0.dp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        shape = CircleShape,
+                                    ),
+                            )
+                        }
                     }
                 }
             }
