@@ -28,7 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.focusflow.data.auth.AuthStatus
 import com.example.focusflow.ui.auth.AuthScreen
 import com.example.focusflow.ui.calendar.CalendarScreen
-import com.example.focusflow.ui.focus.FocusScreen
+import com.example.focusflow.focus.FocusScreen
 import com.example.focusflow.ui.profile.ProfileEditScreen
 import com.example.focusflow.ui.profile.ProfileScreen
 import com.example.focusflow.ui.profile.ProfileViewModel

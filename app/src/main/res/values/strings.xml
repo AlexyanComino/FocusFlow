@@ -139,4 +139,25 @@
     <string name="planning_split">Split the remaining time, one session per day</string>
     <string name="planning_split_preview">%1$d sessions for %2$s</string>
     <string name="planning_after_deadline">This session ends after the deadline.</string>
+    <!-- Focus timer -->
+    <string name="focus_phase_work">Focus</string>
+    <string name="focus_phase_break">Break</string>
+    <string name="focus_phase_long_break">Long break</string>
+    <string name="focus_cycles">Completed focus sessions: %1$d</string>
+    <string name="focus_task">Task</string>
+    <string name="focus_pick_task">Choose a task</string>
+    <string name="focus_start">Start</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_stop">Stop</string>
+    <string name="focus_skip_break">Skip break</string>
+    <string name="focus_settings">Timer settings</string>
+    <string name="focus_work_minutes">Focus (minutes)</string>
+    <string name="focus_break_minutes">Break (minutes)</string>
+    <string name="focus_long_break_minutes">Long break (minutes)</string>
+    <string name="focus_cycles_before_long">Focus sessions before a long break</string>
+    <string name="focus_work_done">Focus session finished. Time for a break!</string>
+    <string name="focus_break_done">Break over. Back to work!</string>
+    <string name="focus_channel_ongoing">Running timer</string>
+    <string name="focus_channel_alert">Timer alerts</string>
 </resources>
