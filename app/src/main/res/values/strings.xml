@@ -67,6 +67,10 @@
     <string name="action_retry">Retry</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
+    <string name="action_ok">OK</string>
+    <string name="action_clear">Clear</string>
+    <string name="subject_none">No subject</string>
+    <string name="due_date_none">No due date</string>
 
     <!-- Subjects -->
     <string name="subjects_title">Subjects</string>
@@ -75,4 +79,15 @@
     <string name="subjects_empty">No subject yet. Tap + to create one, for example Math or Physics.</string>
     <string name="subjects_delete_title">Delete %1$s?</string>
     <string name="subjects_delete_message">Its tasks and projects are kept but become unassigned.</string>
+
+    <!-- Projects -->
+    <string name="projects_title">Projects</string>
+    <string name="projects_add">New project</string>
+    <string name="projects_edit">Edit project</string>
+    <string name="projects_empty">No project yet. Tap + to group several tasks together.</string>
+    <string name="projects_delete_title">Delete %1$s?</string>
+    <string name="projects_delete_message">Its tasks are kept but are no longer attached to a project.</string>
+    <string name="project_due">Due %1$s</string>
+    <string name="project_progress">%1$d of %2$d tasks done</string>
+    <string name="project_no_tasks">No task in this project yet.</string>
 </resources>

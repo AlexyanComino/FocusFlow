@@ -33,6 +33,8 @@ import com.example.focusflow.ui.profile.ProfileEditScreen
 import com.example.focusflow.ui.profile.ProfileScreen
 import com.example.focusflow.ui.profile.ProfileViewModel
 import com.example.focusflow.ui.stats.StatsScreen
+import com.example.focusflow.ui.projects.ProjectDetailScreen
+import com.example.focusflow.ui.projects.ProjectsScreen
 import com.example.focusflow.ui.subjects.SubjectsScreen
 import com.example.focusflow.ui.today.TodayScreen
 
@@ -79,7 +81,19 @@ fun FocusFlowApp(
                     modifier = Modifier.padding(innerPadding),
                 ) {
                     composable<TodayRoute> {
-                        TodayScreen(onOpenSubjects = { navController.navigate(SubjectsRoute) })
+                        TodayScreen(
+                            onOpenSubjects = { navController.navigate(SubjectsRoute) },
+                            onOpenProjects = { navController.navigate(ProjectsRoute) },
+                        )
+                    }
+                    composable<ProjectsRoute> {
+                        ProjectsScreen(
+                            onNavigateBack = { navController.popBackStack() },
+                            onOpenProject = { navController.navigate(ProjectDetailRoute(it)) },
+                        )
+                    }
+                    composable<ProjectDetailRoute> {
+                        ProjectDetailScreen(onNavigateBack = { navController.popBackStack() })
                     }
                     composable<SubjectsRoute> {
                         SubjectsScreen(onNavigateBack = { navController.popBackStack() })

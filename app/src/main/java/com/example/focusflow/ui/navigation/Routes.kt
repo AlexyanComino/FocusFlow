@@ -26,3 +26,9 @@ data object AuthRoute
 
 @Serializable
 data object SubjectsRoute
+
+@Serializable
+data object ProjectsRoute
+
+@Serializable
+data class ProjectDetailRoute(val projectId: String)
