@@ -166,4 +166,13 @@
     <string name="suggestion_unplaced">%1$s do not fit before the deadline.</string>
     <string name="suggestion_accept">Accept</string>
     <string name="suggestion_dismiss">Dismiss</string>
+    <string name="stats_time_worked">Time worked</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_week">This week</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_tasks_completed">Tasks completed</string>
+    <string name="stats_completion_rate">Completion</string>
+    <string name="stats_weekly_goal">Weekly goal</string>
+    <string name="stats_no_goal">No weekly goal set. You can set one in your profile.</string>
+    <string name="stats_goal_progress">%1$s of %2$s</string>
 </resources>

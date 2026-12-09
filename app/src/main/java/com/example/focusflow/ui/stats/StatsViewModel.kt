@@ -1,0 +1,50 @@
+package com.example.focusflow.ui.stats
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.focusflow.core.UiState
+import com.example.focusflow.domain.Stats
+import com.example.focusflow.domain.computeStats
+import com.example.focusflow.domain.repository.ProfileRepository
+import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.repository.WorkSessionRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class StatsViewModel @Inject constructor(
+    private val tasks: TaskRepository,
+    private val sessions: WorkSessionRepository,
+    private val profile: ProfileRepository,
+    private val clock: Clock,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<UiState<Stats>>(UiState.Loading)
+    val uiState: StateFlow<UiState<Stats>> = _uiState.asStateFlow()
+
+    init {
+        load()
+    }
+
+    fun load() {
+        viewModelScope.launch {
+            _uiState.value = runCatching {
+                computeStats(
+                    tasks.getTasks().getOrThrow(),
+                    sessions.getAllSessions().getOrThrow(),
+                    profile.getProfile().getOrThrow().weeklyGoalMinutes,
+                    clock.instant(),
+                    clock.zone,
+                )
+            }.fold(
+                onSuccess = { UiState.Success(it) },
+                onFailure = { UiState.Error(it.message.orEmpty()) },
+            )
+        }
+    }
+}
