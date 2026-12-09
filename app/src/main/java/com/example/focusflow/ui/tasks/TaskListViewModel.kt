@@ -3,6 +3,8 @@ package com.example.focusflow.ui.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
+import com.example.focusflow.domain.PriorityCalculator
+import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
 import com.example.focusflow.domain.TaskSort
 import com.example.focusflow.domain.filterAndSort
@@ -28,9 +30,11 @@ data class TaskListContent(
     val subjects: List<Subject>,
     val projects: List<Project>,
     val filter: TaskFilter = TaskFilter(),
-    val sort: TaskSort = TaskSort.DUE_DATE,
+    val scores: Map<String, PriorityScore> = emptyMap(),
+    val filter: TaskFilter = TaskFilter(),
+    val sort: TaskSort = TaskSort.SMART,
 ) {
-    val visibleTasks: List<Task> get() = tasks.filterAndSort(filter, sort)
+    val visibleTasks: List<Task> get() = tasks.filterAndSort(filter, sort) { scores[it.id]?.score ?: 0.0 }
 }
 
 @HiltViewModel
@@ -38,6 +42,7 @@ class TaskListViewModel @Inject constructor(
     private val tasks: TaskRepository,
     private val subjects: SubjectRepository,
     private val projects: ProjectRepository,
+    private val priority: PriorityCalculator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<TaskListContent>>(UiState.Loading)
@@ -58,7 +63,10 @@ class TaskListViewModel @Inject constructor(
             }.onSuccess { (t, s, p) ->
                 val previous = (_uiState.value as? UiState.Success)?.data
                 _uiState.value = UiState.Success(
-                    TaskListContent(t, s, p, previous?.filter ?: TaskFilter(), previous?.sort ?: TaskSort.DUE_DATE),
+                    TaskListContent(
+                        t, s, p, scoresOf(t),
+                        previous?.filter ?: TaskFilter(), previous?.sort ?: TaskSort.SMART,
+                    ),
                 )
             }.onFailure {
                 // Keep showing the current list on a background refresh failure.
@@ -66,6 +74,11 @@ class TaskListViewModel @Inject constructor(
             }
         }
     }
+
+    /** Recomputes scores as time passes, which can reorder the smart view. */
+    fun refreshScores() = updateContent { it.copy(scores = scoresOf(it.tasks)) }
+
+    private fun scoresOf(list: List<Task>) = list.associate { it.id to priority.score(it) }
 
     fun setFilter(filter: TaskFilter) = updateContent { it.copy(filter = filter) }
 

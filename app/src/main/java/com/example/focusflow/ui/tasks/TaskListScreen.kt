@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
 import com.example.focusflow.domain.TaskSort
 import com.example.focusflow.domain.isOverdue
@@ -57,8 +59,11 @@ import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
+import com.example.focusflow.ui.components.toLocalDate
 import com.example.focusflow.ui.subjects.parseColor
 import java.time.Instant
+import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,6 +79,12 @@ fun TaskListScreen(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            viewModel.refreshScores()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -109,6 +120,7 @@ fun TaskListScreen(
                                 task = task,
                                 subjectColor = content.subjects.firstOrNull { it.id == task.subjectId }?.color,
                                 overdue = task.isOverdue(now),
+                                score = content.scores[task.id].takeIf { content.sort == TaskSort.SMART },
                                 onToggle = { viewModel.setDone(task, it) },
                                 onClick = { onOpenTask(task.id) },
                             )
@@ -154,12 +166,13 @@ private fun FilterBar(
         ) { onFilter(f.copy(type = it)) }
         MenuChip(
             label = stringResource(R.string.sort_label),
-            selected = stringResource(if (content.sort == TaskSort.DUE_DATE) R.string.sort_due else R.string.sort_priority),
+            selected = stringResource(content.sort.labelRes),
             options = listOf(
+                stringResource(R.string.sort_smart) to TaskSort.SMART,
                 stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
                 stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
             ),
-        ) { onSort(it ?: TaskSort.DUE_DATE) }
+        ) { onSort(it ?: TaskSort.SMART) }
     }
 }
 
@@ -186,11 +199,14 @@ private fun <T> MenuChip(
     }
 }
 
+private const val URGENT_SCORE = 0.7
+
 @Composable
 fun TaskRow(
     task: Task,
     subjectColor: String?,
     overdue: Boolean,
+    score: PriorityScore?,
     onToggle: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
@@ -213,6 +229,25 @@ fun TaskRow(
                 Text(parts.joinToString(" · "), color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
                 if (overdue) {
                     Text(stringResource(R.string.task_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                } else if (score != null && !done) {
+                    val badge = when {
+                        task.dueAt?.toLocalDate() == LocalDate.now() -> R.string.task_due_today
+                        score.score >= URGENT_SCORE -> R.string.task_urgent
+                        else -> null
+                    }
+                    badge?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium) }
+                }
+                if (score != null) {
+                    Text(
+                        stringResource(
+                            R.string.task_score_breakdown,
+                            (score.urgency * 100).roundToInt(),
+                            (score.importance * 100).roundToInt(),
+                            (score.pressure * 100).roundToInt(),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         },

@@ -123,4 +123,8 @@
     <string name="sort_label">Sort</string>
     <string name="sort_due">Due date</string>
     <string name="sort_priority">Priority</string>
+    <string name="sort_smart">What to do now</string>
+    <string name="task_due_today">Due today</string>
+    <string name="task_urgent">Urgent</string>
+    <string name="task_score_breakdown">Urgency %1$d%% · Importance %2$d%% · Effort %3$d%%</string>
 </resources>

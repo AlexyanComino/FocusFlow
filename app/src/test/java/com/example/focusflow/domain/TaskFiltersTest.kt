@@ -63,4 +63,12 @@ class TaskFiltersTest {
         assertFalse(task("x", -1, status = TaskStatus.DONE).isOverdue(now))
         assertFalse(task("x").isOverdue(now))
     }
+
+    @Test
+    fun smartSortRanksByScoreAndHidesDone() {
+        val scores = mapOf("a" to 0.2, "b" to 0.9, "c" to 0.5, "done" to 1.0)
+        val result = listOf(task("a"), task("b"), task("c"), task("done", status = TaskStatus.DONE))
+            .filterAndSort(TaskFilter(), TaskSort.SMART) { scores.getValue(it.id) }
+        assertEquals(listOf("b", "c", "a"), result.map { it.id })
+    }
 }
