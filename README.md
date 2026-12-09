@@ -10,6 +10,12 @@ The application allows users to organize their tasks, track upcoming deadlines, 
 
 The main goal is to help students stay organized, prioritize their work, and develop better study habits.
 
+## Screenshots
+
+<img src="docs/screenshots/03-today.png" width="180"> <img src="docs/screenshots/04-task-detail.png" width="180"> <img src="docs/screenshots/08-calendar.png" width="180"> <img src="docs/screenshots/10-focus-running.png" width="180"> <img src="docs/screenshots/11-stats.png" width="180"> <img src="docs/screenshots/12-profile.png" width="180"> 
+
+All screens are in `docs/screenshots` (regenerate with `ScreenshotsTest`, see its header).
+
 ## Features
 
 ### User Management
