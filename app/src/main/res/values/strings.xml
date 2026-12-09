@@ -62,4 +62,17 @@
     <string name="auth_error_password">Password must be at least 6 characters</string>
     <string name="auth_error_confirm_password">Passwords do not match</string>
     <string name="auth_error_name">Please enter your full name (max 100 chars)</string>
+
+    <!-- Shared -->
+    <string name="action_retry">Retry</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Subjects -->
+    <string name="subjects_title">Subjects</string>
+    <string name="subjects_add">New subject</string>
+    <string name="subjects_edit">Edit subject</string>
+    <string name="subjects_empty">No subject yet. Tap + to create one, for example Math or Physics.</string>
+    <string name="subjects_delete_title">Delete %1$s?</string>
+    <string name="subjects_delete_message">Its tasks and projects are kept but become unassigned.</string>
 </resources>

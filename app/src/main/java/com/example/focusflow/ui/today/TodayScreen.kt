@@ -2,6 +2,7 @@ package com.example.focusflow.ui.today
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import com.example.focusflow.ui.components.PlaceholderScreen
 
 @Composable
 fun TodayScreen(
+    onOpenSubjects: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -31,9 +33,11 @@ fun TodayScreen(
             Text(state.message)
         }
 
-        is UiState.Success -> PlaceholderScreen(
-            title = stringResource(R.string.nav_today),
-            modifier = modifier,
-        )
+        is UiState.Success -> Box(modifier.fillMaxSize()) {
+            PlaceholderScreen(title = stringResource(R.string.nav_today))
+            Button(onClick = onOpenSubjects, modifier = Modifier.align(Alignment.BottomCenter)) {
+                Text(stringResource(R.string.subjects_title))
+            }
+        }
     }
 }
