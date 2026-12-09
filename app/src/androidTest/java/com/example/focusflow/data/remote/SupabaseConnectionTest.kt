@@ -4,6 +4,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.focusflow.BuildConfig
 import com.example.focusflow.MainActivity
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.postgrest
@@ -25,8 +27,13 @@ import org.junit.runner.RunWith
  * (`project.url` and `project.anonKey`). Needs network access. Skipped when the
  * credentials are the build placeholders.
  */
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SupabaseConnectionTest {
+
+    @get:Rule(order = 0)
+    val hilt = HiltAndroidRule(this)
+
 
     private val client = createFocusFlowSupabaseClient(
         url = BuildConfig.SUPABASE_URL,
@@ -35,7 +42,7 @@ class SupabaseConnectionTest {
 
     // On Android, Auth only finishes initializing once the app reaches the foreground
     // (ProcessLifecycleOwner), so an activity must be running.
-    @get:Rule
+    @get:Rule(order = 1)
     val foregroundApp = object : ExternalResource() {
         private var scenario: ActivityScenario<MainActivity>? = null
 
