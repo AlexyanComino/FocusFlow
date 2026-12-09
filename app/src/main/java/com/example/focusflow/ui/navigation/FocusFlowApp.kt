@@ -111,7 +111,9 @@ fun FocusFlowApp(
                     composable<SubjectsRoute> {
                         SubjectsScreen(onNavigateBack = { navController.popBackStack() })
                     }
-                    composable<CalendarRoute> { CalendarScreen() }
+                    composable<CalendarRoute> {
+                        CalendarScreen(onOpenTask = { navController.navigate(TaskDetailRoute(it)) })
+                    }
                     composable<FocusRoute> { FocusScreen() }
                     composable<StatsRoute> { StatsScreen() }
                     composable<ProfileRoute> { backStackEntryParam ->

@@ -127,4 +127,7 @@
     <string name="task_due_today">Due today</string>
     <string name="task_urgent">Urgent</string>
     <string name="task_score_breakdown">Urgency %1$d%% · Importance %2$d%% · Effort %3$d%%</string>
+    <string name="calendar_previous_week">Previous week</string>
+    <string name="calendar_next_week">Next week</string>
+    <string name="calendar_today">Today</string>
 </resources>
