@@ -32,3 +32,9 @@ data object ProjectsRoute
 
 @Serializable
 data class ProjectDetailRoute(val projectId: String)
+
+@Serializable
+data class TaskFormRoute(val taskId: String? = null)
+
+@Serializable
+data class TaskDetailRoute(val taskId: String)

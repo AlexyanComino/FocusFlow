@@ -90,4 +90,27 @@
     <string name="project_due">Due %1$s</string>
     <string name="project_progress">%1$d of %2$d tasks done</string>
     <string name="project_no_tasks">No task in this project yet.</string>
+
+    <!-- Tasks -->
+    <string name="none">None</string>
+    <string name="project_none">No project</string>
+    <string name="task_add">New task</string>
+    <string name="tasks_empty">No task yet. Tap + to add your first assignment, exam or project task.</string>
+    <string name="task_form_title">Task</string>
+    <string name="task_detail_title">Task details</string>
+    <string name="task_label_title">Title</string>
+    <string name="task_label_notes">Notes</string>
+    <string name="task_label_type">Type</string>
+    <string name="task_label_priority">Priority</string>
+    <string name="task_label_due">Due</string>
+    <string name="task_label_estimate">Estimated time (minutes)</string>
+    <string name="task_label_estimate_short">Estimated time</string>
+    <string name="task_type_assignment">Assignment</string>
+    <string name="task_type_exam">Exam</string>
+    <string name="task_type_project">Project task</string>
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="task_delete_title">Delete this task?</string>
+    <string name="task_delete_message">This also deletes its planned and recorded work sessions.</string>
 </resources>

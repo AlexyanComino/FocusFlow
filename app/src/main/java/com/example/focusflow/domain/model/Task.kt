@@ -21,3 +21,15 @@ data class Task(
     val status: TaskStatus,
     val completedAt: Instant?,
 )
+
+/** Editable fields of a task (everything except status, which has its own operation). */
+data class TaskInput(
+    val title: String,
+    val notes: String,
+    val type: TaskType,
+    val subjectId: String?,
+    val projectId: String?,
+    val dueAt: Instant?,
+    val priority: Priority,
+    val estimatedMinutes: Int,
+)

@@ -49,6 +49,7 @@ import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.ui.components.DueDatePickerDialog
 import com.example.focusflow.ui.components.EmptyState
 import com.example.focusflow.ui.components.UiStateContent
+import com.example.focusflow.ui.components.endOfDay
 import com.example.focusflow.ui.components.formatDate
 import java.time.Instant
 
@@ -243,7 +244,7 @@ private fun ProjectDialog(
         DueDatePickerDialog(
             initial = dueAt,
             onDismiss = { pickingDate = false },
-            onPick = { dueAt = it; pickingDate = false },
+            onPick = { dueAt = it.endOfDay(); pickingDate = false },
         )
     }
 }

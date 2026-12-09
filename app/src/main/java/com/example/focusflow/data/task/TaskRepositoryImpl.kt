@@ -1,9 +1,11 @@
 package com.example.focusflow.data.task
 
+import com.example.focusflow.core.AppError
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.data.remote.runCatchingApp
 import com.example.focusflow.domain.model.Priority
 import com.example.focusflow.domain.model.Task
+import com.example.focusflow.domain.model.TaskInput
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.domain.repository.TaskRepository
@@ -31,6 +33,26 @@ internal data class TaskDto(
     @SerialName("completed_at") val completedAt: String?,
 )
 
+@Serializable
+internal data class TaskInsertDto(
+    val title: String,
+    val notes: String,
+    val type: String,
+    @SerialName("subject_id") val subjectId: String?,
+    @SerialName("project_id") val projectId: String?,
+    @SerialName("due_at") val dueAt: String?,
+    val priority: String,
+    @SerialName("estimated_minutes") val estimatedMinutes: Int,
+)
+
+private fun TaskInput.validated(): TaskInput {
+    val trimmed = title.trim()
+    if (trimmed.isEmpty()) throw AppError.Validation("Title is required.")
+    if (trimmed.length > 200) throw AppError.Validation("Title is too long (200 characters max).")
+    if (estimatedMinutes <= 0) throw AppError.Validation("The estimate must be greater than 0.")
+    return copy(title = trimmed)
+}
+
 internal fun TaskDto.toDomain() = Task(
     id = id,
     title = title,
@@ -57,6 +79,52 @@ class TaskRepositoryImpl @Inject constructor(
                 filter { if (projectId != null) eq("project_id", projectId) }
                 order("due_at", Order.ASCENDING, nullsFirst = false)
             }.decodeList<TaskDto>().map { it.toDomain() }
+        }
+    }
+
+    private val table get() = postgrest.from("tasks")
+
+    override suspend fun getTask(id: String) = withContext(dispatchers.io) {
+        runCatchingApp {
+            table.select { filter { eq("id", id) } }.decodeSingle<TaskDto>().toDomain()
+        }
+    }
+
+    override suspend fun createTask(input: TaskInput) = withContext(dispatchers.io) {
+        runCatchingApp {
+            val v = input.validated()
+            table.insert(
+                TaskInsertDto(
+                    v.title, v.notes, v.type.name.lowercase(), v.subjectId, v.projectId,
+                    v.dueAt?.toString(), v.priority.name.lowercase(), v.estimatedMinutes,
+                ),
+            )
+            Unit
+        }
+    }
+
+    override suspend fun updateTask(id: String, input: TaskInput) = withContext(dispatchers.io) {
+        runCatchingApp {
+            val v = input.validated()
+            // The DSL sends explicit nulls, so subject, project and due date can be cleared.
+            table.update({
+                set("title", v.title)
+                set("notes", v.notes)
+                set("type", v.type.name.lowercase())
+                set("subject_id", v.subjectId)
+                set("project_id", v.projectId)
+                set("due_at", v.dueAt?.toString())
+                set("priority", v.priority.name.lowercase())
+                set("estimated_minutes", v.estimatedMinutes)
+            }) { filter { eq("id", id) } }
+            Unit
+        }
+    }
+
+    override suspend fun deleteTask(id: String) = withContext(dispatchers.io) {
+        runCatchingApp {
+            table.delete { filter { eq("id", id) } }
+            Unit
         }
     }
 }

@@ -36,7 +36,9 @@ import com.example.focusflow.ui.stats.StatsScreen
 import com.example.focusflow.ui.projects.ProjectDetailScreen
 import com.example.focusflow.ui.projects.ProjectsScreen
 import com.example.focusflow.ui.subjects.SubjectsScreen
-import com.example.focusflow.ui.today.TodayScreen
+import com.example.focusflow.ui.tasks.TaskDetailScreen
+import com.example.focusflow.ui.tasks.TaskFormScreen
+import com.example.focusflow.ui.tasks.TaskListScreen
 
 @Composable
 fun FocusFlowApp(
@@ -81,9 +83,20 @@ fun FocusFlowApp(
                     modifier = Modifier.padding(innerPadding),
                 ) {
                     composable<TodayRoute> {
-                        TodayScreen(
+                        TaskListScreen(
+                            onOpenTask = { navController.navigate(TaskDetailRoute(it)) },
+                            onNewTask = { navController.navigate(TaskFormRoute()) },
                             onOpenSubjects = { navController.navigate(SubjectsRoute) },
                             onOpenProjects = { navController.navigate(ProjectsRoute) },
+                        )
+                    }
+                    composable<TaskFormRoute> {
+                        TaskFormScreen(onNavigateBack = { navController.popBackStack() })
+                    }
+                    composable<TaskDetailRoute> {
+                        TaskDetailScreen(
+                            onNavigateBack = { navController.popBackStack() },
+                            onEdit = { navController.navigate(TaskFormRoute(it)) },
                         )
                     }
                     composable<ProjectsRoute> {
