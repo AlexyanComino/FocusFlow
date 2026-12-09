@@ -2,6 +2,7 @@ package com.example.focusflow.data.auth
 
 import com.example.focusflow.BuildConfig
 import com.example.focusflow.core.DispatcherProvider
+import com.example.focusflow.data.remote.toAppError
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import javax.inject.Inject
@@ -70,7 +71,7 @@ class AuthRepositoryImpl @Inject constructor(
                 _authStatus.value = AuthStatus.Authenticated(email = userEmail, name = userName)
                 Result.success(Unit)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.failure(e.toAppError())
             }
         }
     }
@@ -89,7 +90,7 @@ class AuthRepositoryImpl @Inject constructor(
                 _authStatus.value = AuthStatus.Authenticated(email = email, name = name)
                 Result.success(Unit)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.failure(e.toAppError())
             }
         }
     }

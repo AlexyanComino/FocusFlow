@@ -9,8 +9,8 @@ unidirectional data flow.
 |---|---|
 | `core` | Cross-cutting helpers: `UiState`, `DispatcherProvider`. |
 | `di` | Hilt modules. |
-| `domain` | Pure Kotlin business logic and repository interfaces (no Android imports). Added with the first feature. |
-| `data` | Repository implementations, Supabase DTOs and mappers. Added with the first feature. |
+| `domain` | Models (`domain/model`), repository interfaces (`domain/repository`) and pure business logic such as task filtering. No Android or Supabase imports. |
+| `data` | Repository implementations, Supabase DTOs and DTO to domain mappers, one package per feature. |
 | `ui/<feature>` | One package per feature: `XxxScreen` (Composable) + `XxxViewModel`. |
 | `ui/components` | Reusable Composables (design system). |
 | `ui/navigation` | Routes, bottom bar, `NavHost`. |
@@ -26,6 +26,14 @@ Dependencies point inward: `ui -> domain <- data`. ViewModels only talk to `doma
 - **Navigation:** type-safe routes (`@Serializable` objects/classes in `ui/navigation/Routes.kt`) with Navigation Compose. Bottom bar tabs are declared in `TopLevelDestination`.
 - **Strings:** user-facing text goes in `res/values/strings.xml`.
 - **Dependencies:** versions are managed in `gradle/libs.versions.toml`.
+
+## Errors and UI states
+
+Repositories return `Result<T>`. Failures are always an `AppError` (`Network`, `AuthExpired`,
+`Validation`, `Unknown`): `runCatchingApp` / `Throwable.toAppError()` in `data/remote/ErrorMapping.kt`
+translate Supabase and IO exceptions. ViewModels never touch the Supabase client; they expose
+`UiState<T>` and screens render it with `UiStateContent` (loading, error + retry), plus `EmptyState`
+for empty lists.
 
 ## Bottom navigation
 

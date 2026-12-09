@@ -1,6 +1,6 @@
-package com.example.focusflow.data.profile
+package com.example.focusflow.domain.repository
 
-data class UserProfile(val email: String, val displayName: String, val weeklyGoalMinutes: Int)
+import com.example.focusflow.domain.model.UserProfile
 
 interface ProfileRepository {
     suspend fun getProfile(): Result<UserProfile>

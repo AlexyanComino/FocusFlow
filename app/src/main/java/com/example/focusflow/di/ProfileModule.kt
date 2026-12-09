@@ -1,7 +1,7 @@
 package com.example.focusflow.di
 
-import com.example.focusflow.data.profile.ProfileRepository
 import com.example.focusflow.data.profile.ProfileRepositoryImpl
+import com.example.focusflow.domain.repository.ProfileRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

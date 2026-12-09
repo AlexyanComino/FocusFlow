@@ -74,7 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
-import com.example.focusflow.core.UiState
+import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.theme.FocusFlowTheme
 
 const val BIO_MAX_LENGTH = 120
@@ -115,23 +115,9 @@ fun ProfileEditScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    when (val state = uiState) {
-        UiState.Loading -> Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            CircularProgressIndicator()
-        }
-
-        is UiState.Error -> Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = state.message, color = MaterialTheme.colorScheme.error)
-        }
-
-        is UiState.Success -> ProfileEditContent(
-            profileData = state.data,
+    UiStateContent(uiState, onRetry = viewModel::loadProfile, modifier = modifier) { data ->
+        ProfileEditContent(
+            profileData = data,
             onSave = { name, goal, bio, avatarIndex, imageUri, onResult ->
                 viewModel.updateProfileDetails(name, goal, bio, avatarIndex, imageUri) { result ->
                     onResult(result.isSuccess)

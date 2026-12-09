@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.core.UiState
 import com.example.focusflow.data.auth.AuthRepository
-import com.example.focusflow.data.profile.ProfileRepository
+import com.example.focusflow.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +44,8 @@ class ProfileViewModel @Inject constructor(
         loadProfile()
     }
 
-    private fun loadProfile() {
+    fun loadProfile() {
+        _uiState.value = UiState.Loading
         viewModelScope.launch {
             profileRepository.getProfile()
                 .onSuccess {
