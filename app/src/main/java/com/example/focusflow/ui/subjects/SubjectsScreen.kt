@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
 import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.ui.components.EmptyState
+import com.example.focusflow.ui.components.SubjectDot
 import com.example.focusflow.ui.components.UiStateContent
 
 val SubjectColors = listOf(
@@ -146,7 +147,7 @@ private fun SubjectRow(subject: Subject, modifier: Modifier, onEdit: () -> Unit,
         modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.size(20.dp).background(parseColor(subject.color), CircleShape))
+        SubjectDot(subject.color, size = 20.dp)
         Spacer(Modifier.width(16.dp))
         Text(subject.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         IconButton(onClick = onEdit) {

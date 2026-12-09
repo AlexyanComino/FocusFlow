@@ -66,6 +66,8 @@ import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
+import com.example.focusflow.ui.components.PriorityChip
+import com.example.focusflow.ui.components.SubjectDot
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
 import com.example.focusflow.ui.components.formatTime
@@ -277,19 +279,18 @@ fun TaskRow(
     ListItem(
         modifier = modifier.clickable(onClick = onClick),
         leadingContent = {
-            Spacer(Modifier.size(12.dp).background(subjectColor?.let(::parseColor) ?: Color.Gray, CircleShape))
+            SubjectDot(subjectColor)
         },
         headlineContent = {
             Text(task.title, textDecoration = if (done) TextDecoration.LineThrough else null)
         },
         supportingContent = {
-            val parts = listOfNotNull(
-                task.dueAt?.let { formatDate(it) },
-                stringResource(task.priority.labelRes),
-                formatDuration(task.estimatedMinutes),
-            )
+            val parts = listOfNotNull(task.dueAt?.let { formatDate(it) }, formatDuration(task.estimatedMinutes))
             Column {
-                Text(parts.joinToString(" · "), color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PriorityChip(task.priority)
+                    Text(parts.joinToString(" · "), color = if (overdue) MaterialTheme.colorScheme.error else Color.Unspecified)
+                }
                 if (overdue) {
                     Text(stringResource(R.string.task_overdue), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
                 } else if (score != null && !done) {

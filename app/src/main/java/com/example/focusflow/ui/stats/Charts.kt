@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.focusflow.R
 import com.example.focusflow.domain.model.Subject
+import com.example.focusflow.ui.components.SubjectDot
 import com.example.focusflow.ui.subjects.parseColor
 import com.example.focusflow.ui.tasks.formatDuration
 import java.time.DayOfWeek
@@ -86,7 +87,7 @@ fun SubjectBreakdown(minutesBySubject: Map<String?, Int>, subjects: List<Subject
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         entries.forEach { (id, m) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.size(10.dp).background(colorOf(id), CircleShape))
+                SubjectDot(subjects.firstOrNull { it.id == id }?.color, size = 10.dp)
                 Text(
                     "  ${subjects.firstOrNull { it.id == id }?.name ?: none} · ${formatDuration(m)}",
                     style = MaterialTheme.typography.bodyMedium,

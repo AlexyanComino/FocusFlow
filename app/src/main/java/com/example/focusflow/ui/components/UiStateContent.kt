@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.focusflow.R
 import com.example.focusflow.core.UiState
+import com.example.focusflow.ui.theme.FocusFlowTheme
 
 /** Renders the loading and error states of [state] (with a retry button); [content] gets the data. */
 @Composable
@@ -50,4 +52,22 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         Text(text, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+@PreviewLightDark
+@Composable
+private fun ErrorStatePreview() = FocusFlowTheme(dynamicColor = false) {
+    UiStateContent<Unit>(UiState.Error("Network error. Check your connection and try again."), onRetry = {}) {}
+}
+
+@PreviewLightDark
+@Composable
+private fun LoadingStatePreview() = FocusFlowTheme(dynamicColor = false) {
+    UiStateContent<Unit>(UiState.Loading, onRetry = {}) {}
+}
+
+@PreviewLightDark
+@Composable
+private fun EmptyStatePreview() = FocusFlowTheme(dynamicColor = false) {
+    EmptyState("No subject yet. Tap + to create one, for example Math or Physics.")
 }
