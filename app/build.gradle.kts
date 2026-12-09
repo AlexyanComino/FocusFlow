@@ -49,11 +49,26 @@ android {
         )
     }
 
+    // Release signing: keystore path and passwords come from local.properties or environment
+    // variables (never committed). Without them `assembleRelease` produces an unsigned APK.
+    val releaseKeystore = credential("signing.storeFile", "SIGNING_STORE_FILE", "")
+    signingConfigs {
+        if (releaseKeystore.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore)
+                storePassword = credential("signing.storePassword", "SIGNING_STORE_PASSWORD", "")
+                keyAlias = credential("signing.keyAlias", "SIGNING_KEY_ALIAS", "")
+                keyPassword = credential("signing.keyPassword", "SIGNING_KEY_PASSWORD", "")
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
-                enable = false
+                enable = true
             }
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {

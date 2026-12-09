@@ -45,7 +45,8 @@ The main goal is to help students stay organized, prioritize their work, and dev
 | UI Framework | Jetpack Compose |
 | Build System | Gradle |
 | Version Control | Git & GitHub |
-| Backend / Database | Supabase (Auth, PostgreSQL) |
+| Architecture | MVVM, Hilt, Navigation Compose, coroutines/Flow |
+| Backend / Database | Supabase (Auth, PostgreSQL with Row Level Security) |
 
 ## Prerequisites
 
@@ -96,15 +97,45 @@ To check the connection, start an emulator or connect a device, then run:
 ./gradlew connectedDebugAndroidTest
 ```
 
+### Database schema
+
+The schema and Row Level Security policies live in `supabase/migrations/` (see `docs/schema.md`).
+Apply them to your Supabase project before running the app against it, for example with
+`supabase db push` after `supabase link`.
+
+## Architecture
+
+MVVM with a `domain` layer (models, repository interfaces, pure logic such as the priority
+algorithm and plan suggester) and a `data` layer (Supabase implementations). See
+`docs/architecture.md` and `docs/priority-algorithm.md`.
+
+## Tests
+
+```bash
+./gradlew testDebugUnitTest          # unit tests (domain logic, ViewModels with fakes)
+./gradlew connectedDebugAndroidTest  # UI flow tests on a device or emulator, using in-memory fakes
+```
+
+## Release build
+
+`./gradlew assembleRelease` builds a minified APK. To sign it, add the keystore details to
+`local.properties` (or the matching environment variables); the keystore itself is never committed:
+
+```properties
+signing.storeFile=release.jks
+signing.storePassword=...
+signing.keyAlias=...
+signing.keyPassword=...
+```
+
+Without them the APK is built unsigned (`SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`,
+`SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD` are the environment variable names).
+
 ## Development
 
 The project is developed collaboratively using Git and GitHub.
 
-Development practices include:
-- Feature-based development.
-- Git branches for individual features.
-- Pull requests for code integration.
-- Regular commits and code reviews.
+See `CONTRIBUTING.md` for branch naming and commit conventions.
 
 ## Project Goals
 
