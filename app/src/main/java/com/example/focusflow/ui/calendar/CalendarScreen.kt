@@ -97,6 +97,14 @@ private fun WeekGrid(content: CalendarContent, onOpenTask: (String) -> Unit) {
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelLarge,
         )
+        if (content.items.isEmpty()) {
+            Text(
+                stringResource(R.string.calendar_empty),
+                Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Row(Modifier.fillMaxWidth()) {
             Box(Modifier.width(TimeColumnWidth))
             days.forEach { day ->

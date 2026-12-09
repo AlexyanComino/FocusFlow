@@ -2,6 +2,7 @@ package com.example.focusflow.ui.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.focusflow.data.OnboardingStore
 import com.example.focusflow.data.auth.AuthRepository
 import com.example.focusflow.data.auth.AuthStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 @HiltViewModel
 class MainViewModel @Inject constructor(
     authRepository: AuthRepository,
+    private val onboarding: OnboardingStore,
 ) : ViewModel() {
 
     val authStatus: StateFlow<AuthStatus> = authRepository.authStatus
@@ -21,4 +23,8 @@ class MainViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = AuthStatus.Loading,
         )
+
+    val onboardingDone: StateFlow<Boolean> = onboarding.done
+
+    fun finishOnboarding() = onboarding.markDone()
 }

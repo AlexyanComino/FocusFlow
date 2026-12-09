@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -116,7 +118,7 @@ fun TaskListScreen(
                 FilterBar(content, viewModel::setFilter, viewModel::setSort)
                 val visible = content.visibleTasks
                 if (content.tasks.isEmpty()) {
-                    EmptyState(stringResource(R.string.tasks_empty))
+                    FirstRunGuide(hasSubject = content.subjects.isNotEmpty(), onOpenSubjects, onNewTask)
                 } else if (visible.isEmpty()) {
                     EmptyState(stringResource(R.string.tasks_no_match))
                 } else {
@@ -137,6 +139,28 @@ fun TaskListScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Empty-list guidance: first create a subject, then the first task. */
+@Composable
+private fun FirstRunGuide(hasSubject: Boolean, onOpenSubjects: () -> Unit, onNewTask: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(if (hasSubject) R.string.guide_step_task else R.string.guide_step_subject),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = if (hasSubject) onNewTask else onOpenSubjects) {
+            Text(stringResource(if (hasSubject) R.string.task_add else R.string.subjects_add))
+        }
+        if (!hasSubject) {
+            TextButton(onClick = onNewTask) { Text(stringResource(R.string.guide_skip_subject)) }
         }
     }
 }

@@ -179,4 +179,18 @@
     <string name="stats_chart_subjects">Time by subject</string>
     <string name="stats_chart_projects">Project progress</string>
     <string name="stats_no_data">No data yet. Finish a focus session to see it here.</string>
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_1_title">Organize your work</string>
+    <string name="onboarding_1_text">Add your assignments, exams and projects, grouped by subject, with deadlines and time estimates.</string>
+    <string name="onboarding_2_title">Plan your sessions</string>
+    <string name="onboarding_2_text">FocusFlow ranks what to do now and helps you place work sessions in your week before each deadline.</string>
+    <string name="onboarding_3_title">Stay focused</string>
+    <string name="onboarding_3_text">Use the focus timer to work in short blocks with breaks, and watch your progress in the stats.</string>
+    <string name="guide_step_subject">Step 1: create a subject, for example Math or Physics.</string>
+    <string name="guide_step_task">Step 2: add your first task.</string>
+    <string name="guide_skip_subject">Skip, add a task directly</string>
+    <string name="calendar_empty">Nothing planned this week. Plan a session from a task.</string>
 </resources>

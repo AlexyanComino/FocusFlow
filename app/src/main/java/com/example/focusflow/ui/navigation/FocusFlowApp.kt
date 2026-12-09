@@ -29,6 +29,7 @@ import com.example.focusflow.data.auth.AuthStatus
 import com.example.focusflow.ui.auth.AuthScreen
 import com.example.focusflow.ui.calendar.CalendarScreen
 import com.example.focusflow.focus.FocusScreen
+import com.example.focusflow.ui.onboarding.OnboardingScreen
 import com.example.focusflow.ui.profile.ProfileEditScreen
 import com.example.focusflow.ui.profile.ProfileScreen
 import com.example.focusflow.ui.profile.ProfileViewModel
@@ -45,6 +46,7 @@ fun FocusFlowApp(
     viewModel: MainViewModel = hiltViewModel(),
 ) {
     val authStatus by viewModel.authStatus.collectAsStateWithLifecycle()
+    val onboardingDone by viewModel.onboardingDone.collectAsStateWithLifecycle()
     val navController = rememberNavController()
 
     when (authStatus) {
@@ -61,7 +63,9 @@ fun FocusFlowApp(
             AuthScreen()
         }
 
-        is AuthStatus.Authenticated -> {
+        is AuthStatus.Authenticated -> if (!onboardingDone) {
+            OnboardingScreen(onFinish = viewModel::finishOnboarding)
+        } else {
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = backStackEntry?.destination
 
