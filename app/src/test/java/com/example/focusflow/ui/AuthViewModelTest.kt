@@ -1,5 +1,6 @@
 package com.example.focusflow.ui
 
+import com.example.focusflow.R
 import com.example.focusflow.core.AppError
 import com.example.focusflow.testutil.FakeAuthRepository
 import com.example.focusflow.testutil.MainDispatcherRule
@@ -27,7 +28,7 @@ class AuthViewModelTest {
         var called = false
         vm.submit { called = true }
         assertFalse(called)
-        assertEquals("Please enter a valid email address.", vm.uiState.value.errorMessage)
+        assertEquals(R.string.auth_error_email, vm.uiState.value.errorRes)
         assertNull(repo.lastSignIn)
     }
 
@@ -35,7 +36,7 @@ class AuthViewModelTest {
     fun shortPasswordIsRejected() {
         fill(password = "123")
         vm.submit {}
-        assertEquals("Password must be at least 6 characters.", vm.uiState.value.errorMessage)
+        assertEquals(R.string.auth_error_password, vm.uiState.value.errorRes)
     }
 
     @Test
@@ -45,7 +46,7 @@ class AuthViewModelTest {
         vm.onNameChange("Ada")
         vm.onConfirmPasswordChange("other")
         vm.submit {}
-        assertEquals("Passwords do not match.", vm.uiState.value.errorMessage)
+        assertEquals(R.string.auth_error_confirm_password, vm.uiState.value.errorRes)
     }
 
     @Test

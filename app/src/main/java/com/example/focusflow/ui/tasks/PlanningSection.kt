@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.tasks
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -170,7 +171,7 @@ private fun SessionDialog(
                     }
                     if (split) {
                         Text(
-                            stringResource(R.string.planning_split_preview, blocks.size, formatDuration(remaining)),
+                            pluralStringResource(R.plurals.planning_split_preview, blocks.size, blocks.size, formatDuration(remaining)),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }

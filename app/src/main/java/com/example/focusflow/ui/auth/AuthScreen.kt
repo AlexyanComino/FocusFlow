@@ -140,9 +140,10 @@ private fun AuthContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         // --- Error Message ---
-        if (uiState.errorMessage != null) {
+        val error = uiState.errorRes?.let { stringResource(it) } ?: uiState.errorMessage
+        if (error != null) {
             Text(
-                text = uiState.errorMessage,
+                text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(bottom = 16.dp),
@@ -183,7 +184,7 @@ private fun AuthContent(
             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
                 TextButton(onClick = onTogglePasswordVisibility) {
-                    Text(text = if (uiState.isPasswordVisible) "Hide" else "Show")
+                    Text(stringResource(if (uiState.isPasswordVisible) R.string.action_hide else R.string.action_show))
                 }
             },
             visualTransformation = if (uiState.isPasswordVisible) VisualTransformation.None
@@ -203,7 +204,7 @@ private fun AuthContent(
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         TextButton(onClick = onToggleConfirmPasswordVisibility) {
-                            Text(text = if (uiState.isConfirmPasswordVisible) "Hide" else "Show")
+                            Text(stringResource(if (uiState.isConfirmPasswordVisible) R.string.action_hide else R.string.action_show))
                         }
                     },
                     visualTransformation = if (uiState.isConfirmPasswordVisible) VisualTransformation.None
