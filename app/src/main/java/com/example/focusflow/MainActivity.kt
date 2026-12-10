@@ -1,5 +1,8 @@
 package com.example.focusflow
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Surface
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -42,7 +45,8 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             FocusFlowTheme(darkTheme = dark) {
-                FocusFlowApp()
+                // Gives screens without a Scaffold (onboarding, loading) the theme's colours.
+                Surface(Modifier.fillMaxSize()) { FocusFlowApp() }
             }
         }
     }
