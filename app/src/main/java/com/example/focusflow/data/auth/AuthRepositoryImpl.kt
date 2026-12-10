@@ -5,6 +5,7 @@ import com.example.focusflow.core.AppError
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.data.remote.toAppError
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
@@ -105,6 +106,25 @@ class AuthRepositoryImpl @Inject constructor(
                     )
                 }
                 _authStatus.value = AuthStatus.Authenticated(email = email, name = name)
+                Result.success(Unit)
+            } catch (e: Exception) {
+                Result.failure(e.toAppError())
+            }
+        }
+    }
+
+    override suspend fun signInWithGoogle(): Result<Unit> {
+        return withContext(dispatchers.io) {
+            if (isPlaceholderConfig) {
+                return@withContext Result.failure(
+                    AppError.Validation("Google sign-in requires a Supabase backend."),
+                )
+            }
+            try {
+                // Opens the system browser for the OAuth flow. The authenticated
+                // session is returned via the focusflow://auth deep link and picked
+                // up by observeSession(); this call itself only launches the browser.
+                auth.signInWith(Google)
                 Result.success(Unit)
             } catch (e: Exception) {
                 Result.failure(e.toAppError())
