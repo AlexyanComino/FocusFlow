@@ -66,8 +66,9 @@ class ProfileViewModel @Inject constructor(
         loadProfile()
     }
 
+    /** Also called when the tab is shown again; keeps the current content while refreshing. */
     fun loadProfile() {
-        _uiState.value = UiState.Loading
+        if (_uiState.value !is UiState.Success) _uiState.value = UiState.Loading
         viewModelScope.launch {
             profileRepository.getProfile()
                 .onSuccess {
@@ -95,7 +96,9 @@ class ProfileViewModel @Inject constructor(
                     }
                     _uiState.value = UiState.Success(currentData)
                 }
-                .onFailure { _uiState.value = UiState.Error(it.message ?: "Could not load profile") }
+                .onFailure {
+                    if (_uiState.value !is UiState.Success) _uiState.value = UiState.Error(it.message.orEmpty())
+                }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.focusflow.flows
 
+import kotlinx.coroutines.runBlocking
 import com.example.focusflow.data.ProfileExtrasStore
 import com.example.focusflow.data.ProfileExtras
 import androidx.compose.ui.test.onLast
@@ -52,5 +53,17 @@ class RegressionTest : UiTestBase() {
         openApp()
         tab(R.string.nav_profile)
         waitForText("Third year, physics")
+    }
+
+    @Test
+    fun profileNumbersRefreshWhenTheTabReopens() {
+        val task = tasks.seed("Done one")
+        openApp()
+        tab(R.string.nav_profile)
+        waitForText("✅ 0")
+        tab(R.string.nav_today)
+        runBlocking { tasks.setTaskDone(task.id, true) }
+        tab(R.string.nav_profile)
+        waitForText("✅ 1")
     }
 }

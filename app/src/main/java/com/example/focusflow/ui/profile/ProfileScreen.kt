@@ -1,5 +1,7 @@
 package com.example.focusflow.ui.profile
 
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.os.Build
 import android.widget.Toast
@@ -81,6 +83,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadProfile() }
 
     // Android 13+: reminders need the notification permission; asked when the toggle is turned on.
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
