@@ -150,6 +150,7 @@
     <string name="focus_phase_break">Break</string>
     <string name="focus_phase_long_break">Long break</string>
     <string name="focus_cycles">Completed focus sessions: %1$d</string>
+    <string name="focus_of_minutes">of %1$d min</string>
     <string name="focus_task">Task</string>
     <string name="focus_pick_task">Choose a task</string>
     <string name="focus_start">Start</string>

@@ -1,6 +1,5 @@
 package com.example.focusflow.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,32 +8,48 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = InkBlueLight, onPrimary = Night,
-    primaryContainer = InkBlueContainerDark, onPrimaryContainer = Chalk,
-    secondary = ChalkSecondary, secondaryContainer = NightHigh, onSecondaryContainer = Chalk,
-    tertiary = ChalkSecondary, tertiaryContainer = NightHigh, onTertiaryContainer = Chalk,
-    background = Night, onBackground = Chalk, surface = Night, onSurface = Chalk,
-    surfaceVariant = NightRaised, onSurfaceVariant = ChalkSecondary,
-    surfaceContainerLowest = Night, surfaceContainerLow = NightRaised, surfaceContainer = NightRaised,
-    surfaceContainerHigh = NightHigh, surfaceContainerHighest = NightHigh,
-    outline = ChalkSecondary, outlineVariant = NightHairline,
-    error = SignalLight, onError = Night, errorContainer = SignalContainerDark, onErrorContainer = SignalLight,
+// Tonal elevation ladder: background (lowest) -> raised -> card -> menu -> overlay.
+private val DarkScheme = darkColorScheme(
+    primary = Violet, onPrimary = Color.White,
+    primaryContainer = VioletDeep, onPrimaryContainer = VioletBright,
+    secondary = Cyan, onSecondary = Color(0xFF04222A),
+    secondaryContainer = CyanDeep, onSecondaryContainer = CyanSoft,
+    tertiary = VioletBright, onTertiary = Canvas,
+    tertiaryContainer = VioletDeep, onTertiaryContainer = VioletBright,
+    background = Canvas, onBackground = Fog,
+    surface = Canvas, onSurface = Fog,
+    surfaceVariant = CanvasRaised, onSurfaceVariant = FogSecondary,
+    surfaceContainerLowest = Canvas,
+    surfaceContainerLow = CanvasRaised,
+    surfaceContainer = CanvasElevated,
+    surfaceContainerHigh = CanvasHigh,
+    surfaceContainerHighest = CanvasHighest,
+    outline = OutlineDark, outlineVariant = HairlineDark,
+    error = Signal, onError = Color(0xFF2B0809),
+    errorContainer = SignalDeep, onErrorContainer = SignalSoft,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = InkBlue, onPrimary = Paper,
-    primaryContainer = InkBlueContainer, onPrimaryContainer = InkBlue,
-    secondary = InkSecondary, secondaryContainer = PaperHigh, onSecondaryContainer = Ink,
-    tertiary = InkSecondary, tertiaryContainer = PaperHigh, onTertiaryContainer = Ink,
-    background = Paper, onBackground = Ink, surface = Paper, onSurface = Ink,
+private val LightScheme = lightColorScheme(
+    primary = VioletLight, onPrimary = Color.White,
+    primaryContainer = VioletLightContainer, onPrimaryContainer = Color(0xFF2A0A66),
+    secondary = CyanLight, onSecondary = Color.White,
+    secondaryContainer = CyanLightContainer, onSecondaryContainer = Color(0xFF063C4A),
+    tertiary = Violet, onTertiary = Color.White,
+    tertiaryContainer = VioletLightContainer, onTertiaryContainer = Color(0xFF2A0A66),
+    background = Paper, onBackground = Ink,
+    surface = Paper, onSurface = Ink,
     surfaceVariant = PaperRaised, onSurfaceVariant = InkSecondary,
-    surfaceContainerLowest = Paper, surfaceContainerLow = PaperRaised, surfaceContainer = PaperRaised,
-    surfaceContainerHigh = PaperHigh, surfaceContainerHighest = PaperHigh,
-    outline = InkSecondary, outlineVariant = Hairline,
-    error = Signal, onError = Paper, errorContainer = SignalContainer, onErrorContainer = Signal,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = PaperRaised,
+    surfaceContainer = PaperRaised,
+    surfaceContainerHigh = PaperHigh,
+    surfaceContainerHighest = PaperHigh,
+    outline = OutlineInk, outlineVariant = Hairline,
+    error = SignalLight, onError = Color.White,
+    errorContainer = SignalLightContainer, onErrorContainer = SignalLight,
 )
 
 @Composable
@@ -50,12 +65,13 @@ fun FocusFlowTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> DarkScheme
+        else -> LightScheme
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = FocusFlowShapes,
         typography = Typography,
         content = content
     )
