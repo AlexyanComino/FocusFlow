@@ -66,6 +66,8 @@
     <string name="auth_error_password">Password must be at least 6 characters</string>
     <string name="auth_error_confirm_password">Passwords do not match</string>
     <string name="auth_error_name">Please enter your full name (max 100 chars)</string>
+    <string name="auth_google_signin">Continue with Google</string>
+    <string name="auth_or">or</string>
 
     <!-- Shared -->
     <string name="action_retry">Retry</string>

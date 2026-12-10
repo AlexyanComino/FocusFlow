@@ -79,4 +79,19 @@ class AuthViewModelTest {
         vm.submit {}
         assertEquals(AppError.Network().message, vm.uiState.value.errorMessage)
     }
+
+    @Test
+    fun signInWithGoogleSuccessClearsLoading() {
+        vm.signInWithGoogle()
+        assertFalse(vm.uiState.value.isLoading)
+        assertNull(vm.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun signInWithGoogleFailureShowsMessage() {
+        repo.result = Result.failure(AppError.Network())
+        vm.signInWithGoogle()
+        assertEquals(AppError.Network().message, vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.isLoading)
+    }
 }

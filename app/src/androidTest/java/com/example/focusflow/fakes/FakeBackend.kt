@@ -47,6 +47,11 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
         return Result.success(Unit)
     }
 
+    override suspend fun signInWithGoogle(): Result<Unit> {
+        _status.value = AuthStatus.Authenticated("test@focusflow.app", "Test")
+        return Result.success(Unit)
+    }
+
     override suspend fun signOut(): Result<Unit> {
         _status.value = AuthStatus.Unauthenticated
         return Result.success(Unit)

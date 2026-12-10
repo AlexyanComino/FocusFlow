@@ -119,4 +119,25 @@ class AuthViewModel @Inject constructor(
             )
         }
     }
+
+    fun signInWithGoogle() {
+        if (_uiState.value.isLoading) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            authRepository.signInWithGoogle().fold(
+                onSuccess = {
+                    // The browser opens; the authenticated session returns via the
+                    // focusflow://auth deep link and flips authStatus to Authenticated,
+                    // which navigates away from this screen automatically.
+                    _uiState.update { it.copy(isLoading = false) }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Google sign-in failed.")
+                    }
+                },
+            )
+        }
+    }
 }
