@@ -208,7 +208,7 @@ private fun ProjectDialog(
                         readOnly = true,
                         label = { Text(stringResource(R.string.subjects_title)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuOpen) },
-                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                     )
                     ExposedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
