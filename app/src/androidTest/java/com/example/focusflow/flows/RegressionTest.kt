@@ -66,4 +66,16 @@ class RegressionTest : UiTestBase() {
         tab(R.string.nav_profile)
         waitForText("✅ 1")
     }
+
+    @Test
+    fun focusListShowsTasksAddedAfterTheFirstVisit() {
+        tasks.seed("Old task")
+        openApp()
+        tab(R.string.nav_focus)
+        tab(R.string.nav_today)
+        tasks.seed("Brand new task")
+        tab(R.string.nav_focus)
+        compose.onNodeWithText(str(R.string.focus_pick_task)).performClick()
+        waitForText("Brand new task")
+    }
 }

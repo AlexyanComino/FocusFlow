@@ -1,5 +1,7 @@
 package com.example.focusflow.focus
 
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -54,6 +56,8 @@ fun FocusScreen(
     val tasksState by viewModel.openTasks.collectAsStateWithLifecycle()
     val selected by viewModel.selectedTask.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The tab keeps its ViewModel, so tasks added elsewhere only show up if reloaded.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
 
     // Android 13+: the ongoing notification needs this permission. The timer works without it.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.start() }
