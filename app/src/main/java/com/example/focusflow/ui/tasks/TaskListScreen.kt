@@ -139,7 +139,8 @@ fun TaskListScreen(
                     EmptyState(stringResource(R.string.tasks_no_match))
                 } else {
                     LazyColumn {
-                        items(content.suggestions, key = { "s" + it.task.id }) { suggestion ->
+                        // One at a time, so the tasks stay on screen; dismissing or accepting reveals the next.
+                        items(content.suggestions.take(1), key = { "s" + it.task.id }) { suggestion ->
                             SuggestionCard(suggestion, onAccept = { viewModel.acceptSuggestion(suggestion) }, onDismiss = { viewModel.dismissSuggestion(suggestion.task.id) })
                         }
                         items(visible, key = { it.id }) { task ->
@@ -229,6 +230,15 @@ private fun FilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MenuChip(
+            label = stringResource(R.string.sort_label),
+            selected = stringResource(content.sort.labelRes),
+            options = listOf(
+                stringResource(R.string.sort_smart) to TaskSort.SMART,
+                stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
+                stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
+            ),
+        ) { onSort(it ?: TaskSort.SMART) }
+        MenuChip(
             label = stringResource(R.string.filter_status),
             selected = f.status?.let { stringResource(it.labelRes) },
             options = listOf(all to null) + TaskStatus.entries.map { stringResource(it.labelRes) to it },
@@ -248,15 +258,6 @@ private fun FilterBar(
             selected = f.type?.let { stringResource(it.labelRes) },
             options = listOf(all to null) + TaskType.entries.map { stringResource(it.labelRes) to it },
         ) { onFilter(f.copy(type = it)) }
-        MenuChip(
-            label = stringResource(R.string.sort_label),
-            selected = stringResource(content.sort.labelRes),
-            options = listOf(
-                stringResource(R.string.sort_smart) to TaskSort.SMART,
-                stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
-                stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
-            ),
-        ) { onSort(it ?: TaskSort.SMART) }
     }
 }
 

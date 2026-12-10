@@ -178,7 +178,7 @@
     <string name="task_time_worked">Time worked</string>
     <string name="suggestion_title">Plan "%1$s"?</string>
     <string name="suggestion_overdue">Already overdue: these sessions are after the deadline.</string>
-    <string name="suggestion_unplaced">%1$s do not fit before the deadline.</string>
+    <string name="suggestion_unplaced">Not enough time before the deadline for %1$s.</string>
     <string name="suggestion_accept">Accept</string>
     <string name="suggestion_dismiss">Dismiss</string>
     <string name="stats_time_worked">Time worked</string>
