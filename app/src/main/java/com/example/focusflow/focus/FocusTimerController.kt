@@ -73,7 +73,10 @@ class FocusTimerController @Inject constructor(
     fun start(taskId: String) {
         this.taskId = taskId
         val s = _state.value
-        _state.value = s.start(now())
+        val now = now()
+        // Otherwise the last tick, possibly minutes old, is shown against the new end time.
+        _now.value = now
+        _state.value = s.start(now)
         if (s.phase == FocusPhase.WORK && !s.active) beginWork(s.config.workMinutes)
         startTicker()
     }
@@ -81,7 +84,8 @@ class FocusTimerController @Inject constructor(
     fun pause() = _state.update { it.pause(now()) }
 
     fun resume() {
-        _state.update { it.resume(now()) }
+        _now.value = now()
+        _state.update { it.resume(_now.value) }
         startTicker()
     }
 
@@ -141,7 +145,10 @@ class FocusTimerController @Inject constructor(
     /** Skips a break; work phases cannot be skipped, stop them instead. */
     fun skipBreak() {
         val s = _state.value
-        if (s.active && s.phase != FocusPhase.WORK) _state.update { it.advance(now()) }
+        if (s.active && s.phase != FocusPhase.WORK) {
+            _now.value = now()
+            _state.update { it.advance(_now.value) }
+        }
     }
 
     private fun startTicker() {
