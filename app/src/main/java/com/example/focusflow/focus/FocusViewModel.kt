@@ -60,8 +60,11 @@ class FocusViewModel @Inject constructor(
     fun configure(config: FocusConfig) = controller.configure(config)
 
     fun start() {
-        controller.start(selectedTask.value?.id ?: return)
+        val task = selectedTask.value ?: return
+        controller.start(task.id)
         FocusTimerService.start(context)
+        // Best effort: the timer matters more than the status.
+        if (task.status == TaskStatus.TODO) viewModelScope.launch { tasks.setTaskStatus(task.id, TaskStatus.IN_PROGRESS) }
     }
 
     fun pause() = controller.pause()

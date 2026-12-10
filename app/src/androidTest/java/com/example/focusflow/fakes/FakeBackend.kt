@@ -153,8 +153,8 @@ class FakeTaskRepository @Inject constructor() : TaskRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun setTaskDone(id: String, done: Boolean): Result<Unit> {
-        tasks.replaceAll { if (it.id == id) it.copy(status = if (done) TaskStatus.DONE else TaskStatus.TODO) else it }
+    override suspend fun setTaskStatus(id: String, status: TaskStatus): Result<Unit> {
+        tasks.replaceAll { if (it.id == id) it.copy(status = status) else it }
         return Result.success(Unit)
     }
 }

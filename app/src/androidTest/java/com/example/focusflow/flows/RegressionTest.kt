@@ -1,5 +1,6 @@
 package com.example.focusflow.flows
 
+import com.example.focusflow.domain.model.TaskStatus
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -67,7 +68,7 @@ class RegressionTest : UiTestBase() {
         tab(R.string.nav_profile)
         waitForText("✅ 0")
         tab(R.string.nav_today)
-        runBlocking { tasks.setTaskDone(task.id, true) }
+        runBlocking { tasks.setTaskStatus(task.id, TaskStatus.DONE) }
         tab(R.string.nav_profile)
         waitForText("✅ 1")
     }
@@ -113,5 +114,16 @@ class RegressionTest : UiTestBase() {
         waitForText(str(R.string.nav_focus))
         tab(R.string.nav_focus)
         waitForText(str(R.string.focus_start))
+    }
+
+    @Test
+    fun taskCanBeMarkedInProgress() {
+        tasks.seed("Essay")
+        openApp()
+        waitForText("Essay")
+        compose.onNodeWithText("Essay").performClick()
+        waitForText(str(R.string.status_in_progress))
+        compose.onNodeWithText(str(R.string.status_in_progress)).performClick()
+        compose.waitUntil(5_000) { tasks.tasks.single().status == TaskStatus.IN_PROGRESS }
     }
 }

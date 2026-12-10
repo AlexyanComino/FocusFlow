@@ -131,7 +131,7 @@ class TaskListViewModel @Inject constructor(
         val status = if (done) TaskStatus.DONE else TaskStatus.TODO
         updateContent { c -> c.copy(tasks = c.tasks.map { if (it.id == task.id) it.copy(status = status) else it }) }
         viewModelScope.launch {
-            tasks.setTaskDone(task.id, done).onFailure { error ->
+            tasks.setTaskStatus(task.id, status).onFailure { error ->
                 updateContent { c -> c.copy(tasks = c.tasks.map { if (it.id == task.id) task else it }) }
                 _messages.send(error.message.orEmpty())
             }

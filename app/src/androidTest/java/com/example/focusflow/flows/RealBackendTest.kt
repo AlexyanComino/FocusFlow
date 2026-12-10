@@ -147,11 +147,11 @@ class RealBackendTest {
             }
 
             // Completion is tracked by the database trigger
-            a.tasks.setTaskDone(task.id, true).ok("complete")
+            a.tasks.setTaskStatus(task.id, TaskStatus.DONE).ok("complete")
             a.tasks.getTask(task.id).ok("after complete").let {
                 assertEquals(TaskStatus.DONE, it.status); assertNotNull(it.completedAt)
             }
-            a.tasks.setTaskDone(task.id, false).ok("uncomplete")
+            a.tasks.setTaskStatus(task.id, TaskStatus.TODO).ok("uncomplete")
             assertNull(a.tasks.getTask(task.id).ok("after uncomplete").completedAt)
 
             // Sessions
@@ -181,7 +181,7 @@ class RealBackendTest {
             assertNotNull("B must not read A's task", b.tasks.getTask(task.id).exceptionOrNull())
             b.tasks.updateTask(task.id, input("hacked", null, null, null))
             b.tasks.deleteTask(task.id)
-            b.tasks.setTaskDone(task.id, true)
+            b.tasks.setTaskStatus(task.id, TaskStatus.DONE)
             a.tasks.getTask(task.id).ok("A's task survives B").let {
                 assertEquals("Exam prep v2", it.title); assertEquals(TaskStatus.TODO, it.status)
             }

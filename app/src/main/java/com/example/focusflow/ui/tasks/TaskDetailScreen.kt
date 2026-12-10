@@ -1,5 +1,9 @@
 package com.example.focusflow.ui.tasks
 
+import com.example.focusflow.domain.model.TaskStatus
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -88,6 +92,15 @@ fun TaskDetailScreen(
                 Text(task.title, style = MaterialTheme.typography.headlineSmall)
                 if (task.notes.isNotBlank()) {
                     Text(task.notes, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TaskStatus.entries.forEach { status ->
+                        FilterChip(
+                            selected = task.status == status,
+                            onClick = { viewModel.setStatus(status) },
+                            label = { Text(stringResource(status.labelRes)) },
+                        )
+                    }
                 }
                 val none = stringResource(R.string.none)
                 DetailRow(R.string.task_label_type, stringResource(task.type.labelRes))
