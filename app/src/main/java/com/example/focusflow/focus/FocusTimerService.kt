@@ -1,5 +1,6 @@
 package com.example.focusflow.focus
 
+import android.os.PowerManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,6 +36,13 @@ class FocusTimerService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    // Keeps the CPU ticking with the screen off, so the end of a phase is announced on time.
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FocusFlow:timer")
+            .apply { setReferenceCounted(false) }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -56,10 +64,21 @@ class FocusTimerService : Service() {
             }
         }
         scope.launch { controller.phaseEnded.collect { announce(it) } }
+        // Held only while a phase is running; the timeout is a safety net for a leaked lock.
+        scope.launch {
+            controller.state.collect { s ->
+                if (s.running) wakeLock.acquire(s.remaining(controller.now()) + 60_000) else release()
+            }
+        }
         return START_NOT_STICKY
     }
 
+    private fun release() {
+        if (wakeLock.isHeld) wakeLock.release()
+    }
+
     override fun onDestroy() {
+        release()
         scope.cancel()
         super.onDestroy()
     }
