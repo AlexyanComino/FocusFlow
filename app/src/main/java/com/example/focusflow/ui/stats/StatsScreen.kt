@@ -69,7 +69,7 @@ fun StatsScreen(
                     } else {
                         content.projects.forEach { p ->
                             Text("${p.name} · ${p.done}/${p.total}", style = MaterialTheme.typography.bodyMedium)
-                            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
+                            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                         }
                     }
                 }
@@ -88,7 +88,7 @@ private fun GoalCard(stats: Stats) {
                 stringResource(R.string.stats_goal_progress, formatDuration(stats.weekMinutes), formatDuration(stats.weeklyGoalMinutes)),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            LinearProgressIndicator(progress = { stats.weekGoalProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            LinearProgressIndicator(progress = { stats.weekGoalProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), drawStopIndicator = {})
         }
     }
 }
