@@ -39,7 +39,8 @@
     <string name="profile_action_back">Back</string>
     <string name="profile_edit_security_section">Account &amp; Security</string>
     <string name="profile_edit_change_password">Change Password</string>
-    <string name="profile_edit_password_toast">Password reset link sent to your email</string>
+    <string name="password_new">New password</string>
+    <string name="password_changed_toast">Password changed</string>
     <string name="profile_goals_dialog_title">Focus session length</string>
     <string name="profile_goals_custom">Custom</string>
     <string name="profile_goals_custom_placeholder">Enter minutes (e.g. 30)</string>
@@ -47,7 +48,6 @@
     <string name="profile_logout_confirm_title">Log Out</string>
     <string name="profile_logout_confirm_message">Are you sure you want to log out of FocusFlow?</string>
     <string name="profile_security_title">Account &amp; Security</string>
-    <string name="profile_security_info">Logged in with Email. Two-Factor Authentication is currently inactive.</string>
     <string name="profile_logged_out_toast">Logged out successfully</string>
     <string name="profile_saved_toast">Profile updated</string>
 

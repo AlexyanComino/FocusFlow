@@ -1,5 +1,6 @@
 package com.example.focusflow.data.auth
 
+import com.example.focusflow.data.remote.runCatchingApp
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import io.github.jan.supabase.auth.user.UserInfo
@@ -136,6 +137,14 @@ class AuthRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 Result.failure(e.toAppError())
             }
+        }
+    }
+
+    override suspend fun changePassword(newPassword: String): Result<Unit> = withContext(dispatchers.io) {
+        runCatchingApp {
+            if (isPlaceholderConfig) throw AppError.Validation("Changing the password requires a Supabase backend.")
+            auth.updateUser { password = newPassword }
+            Unit
         }
     }
 

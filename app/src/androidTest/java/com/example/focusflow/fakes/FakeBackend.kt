@@ -52,6 +52,12 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
         return Result.success(Unit)
     }
 
+    var newPassword: String? = null
+    override suspend fun changePassword(newPassword: String): Result<Unit> {
+        this.newPassword = newPassword
+        return Result.success(Unit)
+    }
+
     override suspend fun signOut(): Result<Unit> {
         _status.value = AuthStatus.Unauthenticated
         return Result.success(Unit)

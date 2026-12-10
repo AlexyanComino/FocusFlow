@@ -1,0 +1,46 @@
+package com.example.focusflow.flows
+
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.focusflow.R
+import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** One test per bug found in review, so it cannot come back. */
+@HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
+class RegressionTest : UiTestBase() {
+
+    private fun tab(label: Int) {
+        compose.onNodeWithText(str(label)).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun openApp() {
+        launchApp(signedIn = true, onboardingDone = true)
+        waitForText(str(R.string.nav_profile))
+    }
+
+    @Test
+    fun changePasswordReallyChangesIt() {
+        openApp()
+        tab(R.string.nav_profile)
+        waitForText(str(R.string.profile_edit))
+        compose.onNodeWithText(str(R.string.profile_edit)).performClick()
+        waitForText(str(R.string.profile_edit_change_password))
+        compose.onNodeWithText(str(R.string.profile_edit_change_password)).performScrollTo().performClick()
+        compose.onNodeWithText(str(R.string.password_new)).performTextInput("newsecret")
+        compose.onNodeWithText(str(R.string.auth_label_confirm_password)).performTextInput("newsecret")
+        compose.onNodeWithText(str(R.string.password_new)).assertExists()
+        compose.onAllNodesWithText(str(R.string.profile_action_save)).onLast().performClick()
+        compose.waitForIdle()
+        assertEquals("newsecret", auth.newPassword)
+    }
+}

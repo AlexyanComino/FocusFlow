@@ -118,6 +118,10 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun changePassword(newPassword: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(authRepository.changePassword(newPassword)) }
+    }
+
     fun setNotificationsEnabled(enabled: Boolean) {
         // Turning off cancels scheduled reminders; turning on schedules again when the task list loads.
         reminders.setEnabled(enabled)

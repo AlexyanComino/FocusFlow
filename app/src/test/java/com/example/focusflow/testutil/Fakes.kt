@@ -30,6 +30,7 @@ class FakeAuthRepository(var result: Result<Unit> = Result.success(Unit)) : Auth
     override suspend fun signIn(email: String, password: String) = result.also { lastSignIn = email to password }
     override suspend fun signUp(email: String, password: String, name: String) = result
     override suspend fun signInWithGoogle() = result
+    override suspend fun changePassword(newPassword: String) = result
     override suspend fun signOut() = Result.success(Unit)
 }
 
