@@ -1,5 +1,7 @@
 package com.example.focusflow.ui.profile
 
+import com.example.focusflow.data.ProfileExtrasStore
+import com.example.focusflow.data.ProfileExtras
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
@@ -48,6 +50,7 @@ class ProfileViewModel @Inject constructor(
     private val reminders: ReminderScheduler,
     private val settings: SettingsStore,
     private val timer: FocusTimerController,
+    private val extras: ProfileExtrasStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
@@ -68,7 +71,11 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             profileRepository.getProfile()
                 .onSuccess {
+                    val saved = extras.load(it.email)
                     currentData = currentData.copy(
+                        bio = saved.bio,
+                        avatarIndex = saved.avatarIndex,
+                        profileImageUri = saved.imageUri,
                         name = it.displayName,
                         email = it.email,
                         weeklyGoalMinutes = it.weeklyGoalMinutes,
@@ -104,7 +111,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val result = profileRepository.updateProfile(name, weeklyGoalMinutes)
             if (result.isSuccess) {
-                // bio and avatar are not stored in `profiles` yet: kept in memory only.
+                extras.save(currentData.email, ProfileExtras(bio, avatarIndex, profileImageUri))
                 currentData = currentData.copy(
                     name = name.trim(),
                     weeklyGoalMinutes = weeklyGoalMinutes,

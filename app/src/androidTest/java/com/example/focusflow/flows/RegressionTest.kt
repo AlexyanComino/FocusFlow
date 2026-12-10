@@ -1,5 +1,7 @@
 package com.example.focusflow.flows
 
+import com.example.focusflow.data.ProfileExtrasStore
+import com.example.focusflow.data.ProfileExtras
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -42,5 +44,13 @@ class RegressionTest : UiTestBase() {
         compose.onAllNodesWithText(str(R.string.profile_action_save)).onLast().performClick()
         compose.waitForIdle()
         assertEquals("newsecret", auth.newPassword)
+    }
+
+    @Test
+    fun bioSurvivesARestart() {
+        ProfileExtrasStore(context).save("test@focusflow.app", ProfileExtras("Third year, physics", 1, null))
+        openApp()
+        tab(R.string.nav_profile)
+        waitForText("Third year, physics")
     }
 }

@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.profile
 
+import android.content.Intent
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
@@ -155,6 +156,10 @@ private fun ProfileEditContent(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
+                // Without this the app loses access to the photo when it restarts.
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
                 selectedImageUri = uri.toString()
             }
         },
