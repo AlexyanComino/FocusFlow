@@ -38,7 +38,7 @@ class ReminderReceiver : BroadcastReceiver() {
         manager.notify(
             (title + kind).hashCode(),
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_focus)
                 .setContentTitle(context.getString(R.string.app_name))
                 .setContentText(text)
                 .setAutoCancel(true)

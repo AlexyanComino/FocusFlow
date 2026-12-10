@@ -97,7 +97,7 @@ class FocusTimerService : Service() {
 
     private fun ongoingNotification(phase: FocusPhase, time: String): Notification =
         NotificationCompat.Builder(this, ONGOING_CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_focus)
             .setContentTitle(phaseLabel(phase))
             .setContentText(time)
             .setOngoing(true)
@@ -110,7 +110,7 @@ class FocusTimerService : Service() {
             if (ended == FocusPhase.WORK) R.string.focus_work_done else R.string.focus_break_done,
         )
         val n = NotificationCompat.Builder(this, ALERT_CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_focus)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setAutoCancel(true)
