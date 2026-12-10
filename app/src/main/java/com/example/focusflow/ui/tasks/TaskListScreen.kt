@@ -74,7 +74,6 @@ import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
-import com.example.focusflow.ui.components.PriorityChip
 import com.example.focusflow.ui.components.SubjectDot
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate

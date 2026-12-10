@@ -22,9 +22,6 @@ data object ProfileRoute
 data object ProfileEditRoute
 
 @Serializable
-data object AuthRoute
-
-@Serializable
 data object SubjectsRoute
 
 @Serializable
