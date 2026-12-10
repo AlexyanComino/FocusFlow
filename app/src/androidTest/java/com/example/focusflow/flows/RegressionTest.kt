@@ -1,5 +1,6 @@
 package com.example.focusflow.flows
 
+import androidx.compose.ui.test.performTextReplacement
 import kotlinx.coroutines.runBlocking
 import com.example.focusflow.data.ProfileExtrasStore
 import com.example.focusflow.data.ProfileExtras
@@ -77,5 +78,16 @@ class RegressionTest : UiTestBase() {
         tab(R.string.nav_focus)
         compose.onNodeWithText(str(R.string.focus_pick_task)).performClick()
         waitForText("Brand new task")
+    }
+
+    @Test
+    fun focusMinutesCanBeClearedAndRetyped() {
+        openApp()
+        tab(R.string.nav_focus)
+        waitForText(str(R.string.focus_work_minutes))
+        compose.onNodeWithText(str(R.string.focus_work_minutes)).performScrollTo().performTextReplacement("")
+        compose.onNodeWithText(str(R.string.focus_work_minutes)).performTextInput("50")
+        waitForText("50:00")
+        compose.onNodeWithText(str(R.string.focus_work_minutes)).performTextReplacement("25")
     }
 }
