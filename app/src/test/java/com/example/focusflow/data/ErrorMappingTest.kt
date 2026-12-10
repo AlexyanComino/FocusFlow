@@ -1,5 +1,7 @@
 package com.example.focusflow.data
 
+import io.github.jan.supabase.auth.exception.AuthErrorCode
+import com.example.focusflow.data.remote.authErrorToAppError
 import com.example.focusflow.core.AppError
 import com.example.focusflow.data.remote.httpStatusToAppError
 import com.example.focusflow.data.remote.runCatchingApp
@@ -34,11 +36,17 @@ class ErrorMappingTest {
         assertTrue(httpStatusToAppError(409, Exception()) is AppError.Validation)
 
     @Test
-    fun otherIsUnknownAndKeepsMessage() {
+    fun otherIsUnknownAndHidesTheRawMessage() {
         val e = IllegalStateException("boom").toAppError()
         assertTrue(e is AppError.Unknown)
-        assertEquals("boom", e.message)
+        assertEquals(AppError.Unknown().message, e.message)
     }
+
+    @Test
+    fun wrongPasswordHasAReadableMessage() = assertEquals(
+        "Wrong email or password.",
+        authErrorToAppError(AuthErrorCode.InvalidCredentials, Exception("URL: https://x, Headers: apikey")).message,
+    )
 
     @Test
     fun runCatchingAppWrapsFailures() {
