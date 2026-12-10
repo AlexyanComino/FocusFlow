@@ -1,5 +1,11 @@
 package com.example.focusflow.ui.navigation
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -51,7 +57,17 @@ fun FocusFlowApp(
 ) {
     val authStatus by viewModel.authStatus.collectAsStateWithLifecycle()
     val onboardingDone by viewModel.onboardingDone.collectAsStateWithLifecycle()
-    val navController = rememberNavController()
+    // A new back stack after each sign-out, so the next account never sees screens of the previous one.
+    var signOuts by rememberSaveable { mutableIntStateOf(0) }
+    val navController = key(signOuts) { rememberNavController() }
+    var wasSignedIn by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(authStatus) {
+        if (authStatus is AuthStatus.Authenticated) wasSignedIn = true
+        if (authStatus == AuthStatus.Unauthenticated && wasSignedIn) {
+            wasSignedIn = false
+            signOuts++
+        }
+    }
 
     when (authStatus) {
         AuthStatus.Loading -> {

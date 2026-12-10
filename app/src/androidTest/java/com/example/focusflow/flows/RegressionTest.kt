@@ -1,5 +1,9 @@
 package com.example.focusflow.flows
 
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
 import kotlinx.coroutines.runBlocking
 import com.example.focusflow.data.ProfileExtrasStore
@@ -89,5 +93,25 @@ class RegressionTest : UiTestBase() {
         compose.onNodeWithText(str(R.string.focus_work_minutes)).performTextInput("50")
         waitForText("50:00")
         compose.onNodeWithText(str(R.string.focus_work_minutes)).performTextReplacement("25")
+    }
+
+    @Test
+    fun signingOutStopsTheTimer() {
+        tasks.seed("Read")
+        openApp()
+        tab(R.string.nav_focus)
+        compose.onNodeWithText(str(R.string.focus_pick_task)).performClick()
+        compose.onNodeWithText("Read").performClick()
+        compose.onNodeWithText(str(R.string.focus_start)).performClick()
+        waitForText(str(R.string.focus_pause))
+        tab(R.string.nav_profile)
+        waitForText(str(R.string.profile_logout))
+        compose.onNodeWithText(str(R.string.profile_logout)).performScrollTo().performClick()
+        compose.onNode(hasText(str(R.string.profile_logout)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        waitForText(str(R.string.auth_title_login))
+        auth.signInDirectly()
+        waitForText(str(R.string.nav_focus))
+        tab(R.string.nav_focus)
+        waitForText(str(R.string.focus_start))
     }
 }

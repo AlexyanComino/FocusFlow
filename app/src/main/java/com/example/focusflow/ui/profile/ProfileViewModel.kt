@@ -154,6 +154,9 @@ class ProfileViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
+            // Nothing of this account may keep running: save the time worked while still signed in.
+            timer.stop()?.join()
+            reminders.schedule(emptyList())
             authRepository.signOut()
         }
     }
