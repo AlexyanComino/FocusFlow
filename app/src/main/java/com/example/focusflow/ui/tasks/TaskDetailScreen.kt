@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.tasks
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.focusflow.domain.model.TaskStatus
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Row
@@ -54,7 +55,7 @@ fun TaskDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
     // Reload after returning from the edit form.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }

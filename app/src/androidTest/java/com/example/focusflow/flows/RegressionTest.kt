@@ -1,5 +1,9 @@
 package com.example.focusflow.flows
 
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.onNodeWithContentDescription
 import com.example.focusflow.domain.model.TaskStatus
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasAnyAncestor
@@ -125,5 +129,17 @@ class RegressionTest : UiTestBase() {
         waitForText(str(R.string.status_in_progress))
         compose.onNodeWithText(str(R.string.status_in_progress)).performClick()
         compose.waitUntil(5_000) { tasks.tasks.single().status == TaskStatus.IN_PROGRESS }
+    }
+
+    @Test
+    fun taskFormSurvivesARecreation() {
+        openApp()
+        compose.onNodeWithContentDescription(str(R.string.task_add)).performClick()
+        waitForText(str(R.string.task_label_title))
+        compose.onNodeWithText(str(R.string.task_label_title)).performTextInput("Typed title")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).first().recreate()
+        }
+        waitForText("Typed title")
     }
 }

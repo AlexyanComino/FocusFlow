@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.profile
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.TextButton
@@ -145,12 +146,12 @@ private fun ProfileEditContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var name by remember { mutableStateOf(profileData.name) }
+    var name by rememberSaveable { mutableStateOf(profileData.name) }
     val email = profileData.email
-    var goalHours by remember { mutableStateOf((profileData.weeklyGoalMinutes / 60).toString()) }
-    var bio by remember { mutableStateOf(profileData.bio) }
-    var selectedAvatarIndex by remember { mutableIntStateOf(profileData.avatarIndex) }
-    var selectedImageUri by remember { mutableStateOf(profileData.profileImageUri) }
+    var goalHours by rememberSaveable { mutableStateOf((profileData.weeklyGoalMinutes / 60).toString()) }
+    var bio by rememberSaveable { mutableStateOf(profileData.bio) }
+    var selectedAvatarIndex by rememberSaveable { mutableIntStateOf(profileData.avatarIndex) }
+    var selectedImageUri by rememberSaveable { mutableStateOf(profileData.profileImageUri) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -258,7 +259,7 @@ private fun ProfileEditContent(
             )
 
             // --- Account & Security Section ---
-            var changingPassword by remember { mutableStateOf(false) }
+            var changingPassword by rememberSaveable { mutableStateOf(false) }
             val profileSavedToastText = stringResource(R.string.profile_saved_toast)
             val profileSaveFailedToastText = stringResource(R.string.profile_save_failed_toast)
 

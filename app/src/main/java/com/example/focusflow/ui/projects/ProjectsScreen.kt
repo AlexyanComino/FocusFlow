@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.projects
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,8 +67,8 @@ fun ProjectsScreen(
     LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
 
     // Project with blank id = create
-    var editing by remember { mutableStateOf<Project?>(null) }
-    var deleting by remember { mutableStateOf<Project?>(null) }
+    var editing by rememberSaveable { mutableStateOf<Project?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Project?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -180,11 +181,11 @@ private fun ProjectDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, subjectId: String?, dueAt: Instant?) -> Unit,
 ) {
-    var name by remember { mutableStateOf(project.name) }
-    var subjectId by remember { mutableStateOf(project.subjectId) }
-    var dueAt by remember { mutableStateOf(project.dueAt) }
+    var name by rememberSaveable { mutableStateOf(project.name) }
+    var subjectId by rememberSaveable { mutableStateOf(project.subjectId) }
+    var dueAt by rememberSaveable { mutableStateOf(project.dueAt) }
     var menuOpen by remember { mutableStateOf(false) }
-    var pickingDate by remember { mutableStateOf(false) }
+    var pickingDate by rememberSaveable { mutableStateOf(false) }
     val noSubject = stringResource(R.string.subject_none)
 
     AlertDialog(

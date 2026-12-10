@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.subjects
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -73,8 +74,8 @@ fun SubjectsScreen(
     LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
 
     // null = closed, Subject with blank id = create
-    var editing by remember { mutableStateOf<Subject?>(null) }
-    var deleting by remember { mutableStateOf<Subject?>(null) }
+    var editing by rememberSaveable { mutableStateOf<Subject?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Subject?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -165,8 +166,8 @@ private fun SubjectDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, color: String) -> Unit,
 ) {
-    var name by remember { mutableStateOf(subject.name) }
-    var color by remember { mutableStateOf(subject.color) }
+    var name by rememberSaveable { mutableStateOf(subject.name) }
+    var color by rememberSaveable { mutableStateOf(subject.color) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {

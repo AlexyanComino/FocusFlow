@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.tasks
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,16 +86,16 @@ fun TaskFormScreen(
     ) { padding ->
         UiStateContent(state, onRetry = viewModel::load, modifier = Modifier.padding(padding)) { content ->
             val task = content.task
-            var title by remember { mutableStateOf(task?.title.orEmpty()) }
-            var notes by remember { mutableStateOf(task?.notes.orEmpty()) }
-            var type by remember { mutableStateOf(task?.type ?: TaskType.ASSIGNMENT) }
-            var priority by remember { mutableStateOf(task?.priority ?: Priority.MEDIUM) }
-            var subjectId by remember { mutableStateOf(task?.subjectId) }
-            var projectId by remember { mutableStateOf(task?.projectId) }
-            var dueAt by remember { mutableStateOf<Instant?>(task?.dueAt) }
-            var estimate by remember { mutableStateOf((task?.estimatedMinutes ?: 60).toString()) }
-            var pickingDate by remember { mutableStateOf(false) }
-            var pickingTime by remember { mutableStateOf(false) }
+            var title by rememberSaveable { mutableStateOf(task?.title.orEmpty()) }
+            var notes by rememberSaveable { mutableStateOf(task?.notes.orEmpty()) }
+            var type by rememberSaveable { mutableStateOf(task?.type ?: TaskType.ASSIGNMENT) }
+            var priority by rememberSaveable { mutableStateOf(task?.priority ?: Priority.MEDIUM) }
+            var subjectId by rememberSaveable { mutableStateOf(task?.subjectId) }
+            var projectId by rememberSaveable { mutableStateOf(task?.projectId) }
+            var dueAt by rememberSaveable { mutableStateOf<Instant?>(task?.dueAt) }
+            var estimate by rememberSaveable { mutableStateOf((task?.estimatedMinutes ?: 60).toString()) }
+            var pickingDate by rememberSaveable { mutableStateOf(false) }
+            var pickingTime by rememberSaveable { mutableStateOf(false) }
             val estimateMinutes = estimate.toIntOrNull() ?: 0
             val none = stringResource(R.string.subject_none)
             val noProject = stringResource(R.string.project_none)

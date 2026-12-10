@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.profile
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import android.Manifest
@@ -115,9 +116,9 @@ private fun ProfileContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var showGoalDialog by remember { mutableStateOf(false) }
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showLogoutDialog by remember { mutableStateOf(false) }
+    var showGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var showThemeDialog by rememberSaveable { mutableStateOf(false) }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -488,8 +489,8 @@ private fun FocusGoalDialog(
 ) {
     val presets = listOf(15, 25, 45, 60)
     val isPreset = presets.contains(currentGoal)
-    var selectedOption by remember { mutableIntStateOf(if (isPreset) currentGoal else -1) }
-    var customText by remember { mutableStateOf(if (!isPreset) currentGoal.toString() else "") }
+    var selectedOption by rememberSaveable { mutableIntStateOf(if (isPreset) currentGoal else -1) }
+    var customText by rememberSaveable { mutableStateOf(if (!isPreset) currentGoal.toString() else "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

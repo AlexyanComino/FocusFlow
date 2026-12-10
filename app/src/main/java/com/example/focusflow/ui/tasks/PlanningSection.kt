@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.tasks
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,7 +60,7 @@ fun PlanningSection(
 ) {
     val remaining = remainingUnplannedMinutes(task, sessions)
     // null = closed; a blank-id session = new
-    var editing by remember { mutableStateOf<WorkSession?>(null) }
+    var editing by rememberSaveable { mutableStateOf<WorkSession?>(null) }
     val planned = sessions.filter { it.status == SessionStatus.PLANNED }
 
     HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -100,7 +101,7 @@ fun PlanningSection(
             remaining = remaining,
             onDismiss = { editing = null },
             onSave = { blocks ->
-                if (session === NEW_SESSION) onPlan(blocks) else onMove(session.id, blocks.first())
+                if (session.id.isEmpty()) onPlan(blocks) else onMove(session.id, blocks.first())
                 editing = null
             },
         )
@@ -118,16 +119,16 @@ private fun SessionDialog(
     onSave: (List<PlannedBlock>) -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
-    val isNew = session === NEW_SESSION
+    val isNew = session.id.isEmpty()
     val initial = session.plannedStart?.atZone(zone)
-    var date by remember { mutableStateOf(initial?.toLocalDate() ?: LocalDate.now().plusDays(1)) }
-    var time by remember { mutableStateOf(initial?.toLocalTime()?.withSecond(0)?.withNano(0) ?: LocalTime.of(18, 0)) }
-    var minutes by remember {
+    var date by rememberSaveable { mutableStateOf(initial?.toLocalDate() ?: LocalDate.now().plusDays(1)) }
+    var time by rememberSaveable { mutableStateOf(initial?.toLocalTime()?.withSecond(0)?.withNano(0) ?: LocalTime.of(18, 0)) }
+    var minutes by rememberSaveable {
         mutableStateOf((session.plannedMinutes ?: remaining.coerceIn(1, DEFAULT_BLOCK_MINUTES)).toString())
     }
-    var split by remember { mutableStateOf(false) }
-    var pickingDate by remember { mutableStateOf(false) }
-    var pickingTime by remember { mutableStateOf(false) }
+    var split by rememberSaveable { mutableStateOf(false) }
+    var pickingDate by rememberSaveable { mutableStateOf(false) }
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
 
     val length = minutes.toIntOrNull() ?: 0
     // Split mode: the remaining time is cut into blocks of at most `length`, one per consecutive day.
