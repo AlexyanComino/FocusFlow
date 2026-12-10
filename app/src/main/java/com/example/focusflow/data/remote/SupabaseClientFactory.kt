@@ -13,6 +13,12 @@ import io.github.jan.supabase.postgrest.Postgrest
  */
 fun createFocusFlowSupabaseClient(url: String, anonKey: String): SupabaseClient =
     createSupabaseClient(supabaseUrl = url, supabaseKey = anonKey) {
-        install(Auth)
+        install(Auth) {
+            // Deep link scheme used as the redirect URL for email confirmations,
+            // OTP and OAuth. Must match the intent-filter in AndroidManifest.xml
+            // and the redirect URL allow-listed in the Supabase dashboard.
+            scheme = "focusflow"
+            host = "auth"
+        }
         install(Postgrest)
     }

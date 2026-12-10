@@ -6,6 +6,7 @@ import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.data.remote.toAppError
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -13,8 +14,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
@@ -30,28 +34,31 @@ class AuthRepositoryImpl @Inject constructor(
     private val isPlaceholderConfig = BuildConfig.SUPABASE_URL.contains("placeholder")
 
     init {
-        checkSession()
+        if (isPlaceholderConfig) {
+            _authStatus.value = AuthStatus.Unauthenticated
+        } else {
+            // Follow the Supabase session directly so a session imported from a
+            // confirmation/OTP deep link (handled in MainActivity) updates the UI.
+            observeSession()
+        }
     }
 
-    private fun checkSession() {
+    private fun observeSession() {
         scope.launch {
-            if (isPlaceholderConfig) {
-                _authStatus.value = AuthStatus.Unauthenticated
-                return@launch
-            }
-            try {
-                val currentSession = auth.currentSessionOrNull()
-                if (currentSession != null) {
-                    val email = currentSession.user?.email ?: "alex.morgan@focusflow.app"
-                    val name = currentSession.user?.userMetadata?.get("name")?.toString() ?: "Alex Morgan"
-                    _authStatus.value = AuthStatus.Authenticated(email = email, name = name)
-                } else {
-                    _authStatus.value = AuthStatus.Unauthenticated
-                }
-            } catch (_: Exception) {
-                _authStatus.value = AuthStatus.Unauthenticated
-            }
+            auth.sessionStatus
+                .map { status -> status.toAuthStatus() }
+                .collect { _authStatus.value = it }
         }
+    }
+
+    private fun SessionStatus.toAuthStatus(): AuthStatus = when (this) {
+        is SessionStatus.Authenticated -> {
+            val email = session.user?.email ?: "alex.morgan@focusflow.app"
+            val name = session.user?.userMetadata?.get("display_name")?.toString() ?: "Alex Morgan"
+            AuthStatus.Authenticated(email = email, name = name)
+        }
+        SessionStatus.Initializing -> AuthStatus.Loading
+        else -> AuthStatus.Unauthenticated
     }
 
     override suspend fun signIn(email: String, password: String): Result<Unit> {
@@ -68,7 +75,7 @@ class AuthRepositoryImpl @Inject constructor(
                 }
                 val currentSession = auth.currentSessionOrNull()
                 val userEmail = currentSession?.user?.email ?: email
-                val userName = currentSession?.user?.userMetadata?.get("name")?.toString() ?: "Alex Morgan"
+                val userName = currentSession?.user?.userMetadata?.get("display_name")?.toString() ?: "Alex Morgan"
                 _authStatus.value = AuthStatus.Authenticated(email = userEmail, name = userName)
                 Result.success(Unit)
             } catch (e: Exception) {
@@ -87,6 +94,9 @@ class AuthRepositoryImpl @Inject constructor(
                 auth.signUpWith(Email) {
                     this.email = email
                     this.password = password
+                    // Stored as user metadata; the create-profile trigger reads
+                    // raw_user_meta_data->>'display_name' to seed profiles.display_name.
+                    this.data = buildJsonObject { put("display_name", name) }
                 }
                 // With email confirmation on, Supabase creates the user but returns no session.
                 if (auth.currentSessionOrNull() == null) {
