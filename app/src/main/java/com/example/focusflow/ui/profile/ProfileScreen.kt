@@ -1,5 +1,8 @@
 package com.example.focusflow.ui.profile
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
@@ -327,15 +330,18 @@ private fun ProfileStatsCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatItem(
-                value = "🔥 $streakDays d",
+                icon = Icons.Default.Star,
+                value = "$streakDays d",
                 label = stringResource(R.string.profile_stat_streak),
             )
             StatItem(
-                value = "⏱️ ${formatDuration(totalFocusMinutes)}",
+                icon = Icons.Default.PlayArrow,
+                value = formatDuration(totalFocusMinutes),
                 label = stringResource(R.string.profile_stat_focus),
             )
             StatItem(
-                value = "✅ $completedTasks",
+                icon = Icons.Default.CheckCircle,
+                value = completedTasks.toString(),
                 label = stringResource(R.string.profile_stat_tasks),
             )
         }
@@ -344,10 +350,12 @@ private fun ProfileStatsCard(
 
 @Composable
 private fun StatItem(
+    icon: ImageVector,
     value: String,
     label: String,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,

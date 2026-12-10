@@ -36,6 +36,10 @@ class RegressionTest : UiTestBase() {
         compose.waitForIdle()
     }
 
+    private fun waitForTasksStat(count: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasText(count) and hasText(str(R.string.profile_stat_tasks))).fetchSemanticsNodes().isNotEmpty()
+    }
+
     private fun openApp() {
         launchApp(signedIn = true, onboardingDone = true)
         waitForText(str(R.string.nav_profile))
@@ -70,11 +74,11 @@ class RegressionTest : UiTestBase() {
         val task = tasks.seed("Done one")
         openApp()
         tab(R.string.nav_profile)
-        waitForText("✅ 0")
+        waitForTasksStat("0")
         tab(R.string.nav_today)
         runBlocking { tasks.setTaskStatus(task.id, TaskStatus.DONE) }
         tab(R.string.nav_profile)
-        waitForText("✅ 1")
+        waitForTasksStat("1")
     }
 
     @Test
