@@ -142,4 +142,11 @@ class RegressionTest : UiTestBase() {
         }
         waitForText("Typed title")
     }
+
+    @Test
+    fun theFirstTaskSaysWhyItIsFirst() {
+        tasks.seed("Essay")
+        openApp()
+        waitForText("Do this first: no deadline, 1 h of work, medium priority")
+    }
 }

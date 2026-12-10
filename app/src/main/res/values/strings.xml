@@ -130,6 +130,15 @@
     <string name="sort_due">Due date</string>
     <string name="sort_priority">Priority</string>
     <string name="sort_smart">What to do now</string>
+    <string name="reason_first">Do this first: %1$s, %2$s of work, %3$s priority</string>
+    <string name="reason_no_deadline">no deadline</string>
+    <string name="reason_overdue">overdue</string>
+    <string name="reason_today">due today</string>
+    <string name="reason_tomorrow">due tomorrow</string>
+    <plurals name="reason_days">
+        <item quantity="one">due in %1$d day</item>
+        <item quantity="other">due in %1$d days</item>
+    </plurals>
     <string name="task_due_today">Due today</string>
     <string name="task_urgent">Urgent</string>
     <string name="task_score_breakdown">Urgency %1$d%% · Importance %2$d%% · Effort %3$d%%</string>
