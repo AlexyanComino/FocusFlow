@@ -1,5 +1,7 @@
 package com.example.focusflow.ui.tasks
 
+import androidx.compose.ui.res.pluralStringResource
+import java.time.temporal.ChronoUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -72,7 +74,6 @@ import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.ui.components.EmptyState
-import com.example.focusflow.ui.components.PriorityChip
 import com.example.focusflow.ui.components.SubjectDot
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.components.formatDate
@@ -137,15 +138,19 @@ fun TaskListScreen(
                     EmptyState(stringResource(R.string.tasks_no_match))
                 } else {
                     LazyColumn {
-                        items(content.suggestions, key = { "s" + it.task.id }) { suggestion ->
+                        // One at a time, so the tasks stay on screen; dismissing or accepting reveals the next.
+                        items(content.suggestions.take(1), key = { "s" + it.task.id }) { suggestion ->
                             SuggestionCard(suggestion, onAccept = { viewModel.acceptSuggestion(suggestion) }, onDismiss = { viewModel.dismissSuggestion(suggestion.task.id) })
                         }
                         items(visible, key = { it.id }) { task ->
+                            val overdue = task.isOverdue(now)
+                            val first = content.sort == TaskSort.SMART && task.id == visible.first().id
                             TaskRow(
+                                reason = if (first && task.status != TaskStatus.DONE) rankReason(task, overdue) else null,
                                 modifier = Modifier.animateItem(),
                                 task = task,
                                 subjectColor = content.subjects.firstOrNull { it.id == task.subjectId }?.color,
-                                overdue = task.isOverdue(now),
+                                overdue = overdue,
                                 score = content.scores[task.id].takeIf { content.sort == TaskSort.SMART },
                                 onToggle = { viewModel.setDone(task, it) },
                                 onClick = { onOpenTask(task.id) },
@@ -224,6 +229,15 @@ private fun FilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MenuChip(
+            label = stringResource(R.string.sort_label),
+            selected = stringResource(content.sort.labelRes),
+            options = listOf(
+                stringResource(R.string.sort_smart) to TaskSort.SMART,
+                stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
+                stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
+            ),
+        ) { onSort(it ?: TaskSort.SMART) }
+        MenuChip(
             label = stringResource(R.string.filter_status),
             selected = f.status?.let { stringResource(it.labelRes) },
             options = listOf(all to null) + TaskStatus.entries.map { stringResource(it.labelRes) to it },
@@ -243,15 +257,6 @@ private fun FilterBar(
             selected = f.type?.let { stringResource(it.labelRes) },
             options = listOf(all to null) + TaskType.entries.map { stringResource(it.labelRes) to it },
         ) { onFilter(f.copy(type = it)) }
-        MenuChip(
-            label = stringResource(R.string.sort_label),
-            selected = stringResource(content.sort.labelRes),
-            options = listOf(
-                stringResource(R.string.sort_smart) to TaskSort.SMART,
-                stringResource(R.string.sort_due) to TaskSort.DUE_DATE,
-                stringResource(R.string.sort_priority) to TaskSort.PRIORITY,
-            ),
-        ) { onSort(it ?: TaskSort.SMART) }
     }
 }
 
@@ -286,6 +291,22 @@ private fun <T> MenuChip(
 
 private const val URGENT_SCORE = 0.7
 
+/** Why the smart sort put this task first: its deadline, size and priority. */
+@Composable
+private fun rankReason(task: Task, overdue: Boolean): String {
+    val days = task.dueAt?.let { ChronoUnit.DAYS.between(LocalDate.now(), it.toLocalDate()).toInt() }
+    val deadline = when {
+        days == null -> stringResource(R.string.reason_no_deadline)
+        overdue -> stringResource(R.string.reason_overdue)
+        days == 0 -> stringResource(R.string.reason_today)
+        days == 1 -> stringResource(R.string.reason_tomorrow)
+        else -> pluralStringResource(R.plurals.reason_days, days, days)
+    }
+    return stringResource(
+        R.string.reason_first, deadline, formatDuration(task.estimatedMinutes), stringResource(task.priority.labelRes).lowercase(),
+    )
+}
+
 /** The rule on the row's left edge: taller and bolder as the task gets more pressing. */
 @Composable
 fun TaskRow(
@@ -296,6 +317,7 @@ fun TaskRow(
     score: PriorityScore?,
     onToggle: (Boolean) -> Unit,
     onClick: () -> Unit,
+    reason: String? = null,
 ) {
     val done = task.status == TaskStatus.DONE
     val colors = MaterialTheme.colorScheme
@@ -332,6 +354,7 @@ fun TaskRow(
                 color = if (done) colors.onSurfaceVariant else colors.onSurface,
                 textDecoration = if (done) TextDecoration.LineThrough else null,
             )
+            reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.primary) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SubjectDot(subjectColor, size = 8.dp)
                 Text(meta, style = MaterialTheme.typography.labelSmall, color = if (overdue) colors.error else colors.onSurfaceVariant)

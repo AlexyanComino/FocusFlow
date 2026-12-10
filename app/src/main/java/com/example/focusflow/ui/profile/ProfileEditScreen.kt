@@ -1,5 +1,10 @@
 package com.example.focusflow.ui.profile
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import android.content.Intent
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import android.content.Context
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -125,6 +130,7 @@ fun ProfileEditScreen(
                 }
             },
             onNavigateBack = onNavigateBack,
+            onChangePassword = viewModel::changePassword,
             modifier = modifier,
         )
     }
@@ -136,20 +142,25 @@ private fun ProfileEditContent(
     profileData: ProfileData,
     onSave: (String, Int, String, Int, String?, (Boolean) -> Unit) -> Unit,
     onNavigateBack: () -> Unit,
+    onChangePassword: (String, (Result<Unit>) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var name by remember { mutableStateOf(profileData.name) }
+    var name by rememberSaveable { mutableStateOf(profileData.name) }
     val email = profileData.email
-    var goalHours by remember { mutableStateOf((profileData.weeklyGoalMinutes / 60).toString()) }
-    var bio by remember { mutableStateOf(profileData.bio) }
-    var selectedAvatarIndex by remember { mutableIntStateOf(profileData.avatarIndex) }
-    var selectedImageUri by remember { mutableStateOf(profileData.profileImageUri) }
+    var goalHours by rememberSaveable { mutableStateOf((profileData.weeklyGoalMinutes / 60).toString()) }
+    var bio by rememberSaveable { mutableStateOf(profileData.bio) }
+    var selectedAvatarIndex by rememberSaveable { mutableIntStateOf(profileData.avatarIndex) }
+    var selectedImageUri by rememberSaveable { mutableStateOf(profileData.profileImageUri) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
+                // Without this the app loses access to the photo when it restarts.
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
                 selectedImageUri = uri.toString()
             }
         },
@@ -248,19 +259,14 @@ private fun ProfileEditContent(
             )
 
             // --- Account & Security Section ---
-            val passwordToastText = stringResource(R.string.profile_edit_password_toast)
+            var changingPassword by rememberSaveable { mutableStateOf(false) }
             val profileSavedToastText = stringResource(R.string.profile_saved_toast)
             val profileSaveFailedToastText = stringResource(R.string.profile_save_failed_toast)
 
-            AccountSecurityCard(
-                onPasswordReset = {
-                    Toast.makeText(
-                        context,
-                        passwordToastText,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                },
-            )
+            AccountSecurityCard(onChangePassword = { changingPassword = true })
+            if (changingPassword) {
+                ChangePasswordDialog(onDismiss = { changingPassword = false }, onSubmit = onChangePassword)
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -376,9 +382,7 @@ private fun AvatarSelector(
 }
 
 @Composable
-private fun AccountSecurityCard(
-    onPasswordReset: () -> Unit,
-) {
+private fun AccountSecurityCard(onChangePassword: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -402,20 +406,74 @@ private fun AccountSecurityCard(
                 )
             }
 
-            Text(
-                text = stringResource(R.string.profile_security_info),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
             OutlinedButton(
-                onClick = onPasswordReset,
+                onClick = onChangePassword,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.profile_edit_change_password))
             }
         }
     }
+}
+
+@Composable
+private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, (Result<Unit>) -> Unit) -> Unit) {
+    val context = LocalContext.current
+    val changedText = stringResource(R.string.password_changed_toast)
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+
+    @Composable
+    fun field(value: String, label: Int, onChange: (String) -> Unit) = OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it); error = null },
+        label = { Text(stringResource(label)) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_edit_change_password)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                field(password, R.string.password_new) { password = it }
+                field(confirm, R.string.auth_label_confirm_password) { confirm = it }
+                val hint = error ?: stringResource(R.string.auth_error_password)
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            val mismatch = stringResource(R.string.auth_error_confirm_password)
+            TextButton(
+                enabled = !saving && password.length >= 6 && confirm.isNotEmpty(),
+                onClick = {
+                    if (password != confirm) {
+                        error = mismatch
+                    } else {
+                        saving = true
+                        onSubmit(password) { result ->
+                            saving = false
+                            result.onSuccess {
+                                Toast.makeText(context, changedText, Toast.LENGTH_SHORT).show()
+                                onDismiss()
+                            }.onFailure { error = it.message }
+                        }
+                    }
+                },
+            ) { Text(stringResource(R.string.profile_action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_action_cancel)) }
+        },
+    )
 }
 
 @Preview(showBackground = true)
@@ -426,6 +484,7 @@ private fun ProfileEditScreenPreview() {
             profileData = ProfileData(),
             onSave = { _, _, _, _, _, _ -> },
             onNavigateBack = {},
+            onChangePassword = { _, _ -> },
         )
     }
 }

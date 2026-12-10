@@ -10,6 +10,7 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
 
     class Validation(message: String) : AppError(message)
 
+    /** The cause's message can hold the server URL and request headers, so it is never shown. */
     class Unknown(cause: Throwable? = null) :
-        AppError(cause?.message ?: "Something went wrong.", cause)
+        AppError("Something went wrong. Please try again.", cause)
 }

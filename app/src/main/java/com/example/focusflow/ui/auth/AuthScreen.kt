@@ -1,5 +1,8 @@
 package com.example.focusflow.ui.auth
 
+import androidx.compose.ui.res.colorResource
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -104,14 +106,13 @@ private fun AuthContent(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(colorResource(R.color.brand)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = Icons.Default.Star,
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                modifier = Modifier.size(44.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.requiredSize(120.dp),
             )
         }
 
@@ -139,9 +140,10 @@ private fun AuthContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         // --- Error Message ---
-        if (uiState.errorMessage != null) {
+        val error = uiState.errorRes?.let { stringResource(it) } ?: uiState.errorMessage
+        if (error != null) {
             Text(
-                text = uiState.errorMessage,
+                text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(bottom = 16.dp),
@@ -182,7 +184,7 @@ private fun AuthContent(
             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             trailingIcon = {
                 TextButton(onClick = onTogglePasswordVisibility) {
-                    Text(text = if (uiState.isPasswordVisible) "Hide" else "Show")
+                    Text(stringResource(if (uiState.isPasswordVisible) R.string.action_hide else R.string.action_show))
                 }
             },
             visualTransformation = if (uiState.isPasswordVisible) VisualTransformation.None
@@ -202,7 +204,7 @@ private fun AuthContent(
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         TextButton(onClick = onToggleConfirmPasswordVisibility) {
-                            Text(text = if (uiState.isConfirmPasswordVisible) "Hide" else "Show")
+                            Text(stringResource(if (uiState.isConfirmPasswordVisible) R.string.action_hide else R.string.action_show))
                         }
                     },
                     visualTransformation = if (uiState.isConfirmPasswordVisible) VisualTransformation.None

@@ -26,7 +26,11 @@ private fun sans(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, t
 // Two weights (400, 500). Hierarchy comes from size and colour.
 val Typography = Typography(
     displayLarge = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Normal, fontSize = 72.sp, lineHeight = 80.sp, letterSpacing = (-2).sp),
+    displayMedium = sans(45, 52),
+    displaySmall = sans(36, 44),
+    headlineLarge = sans(32, 40, tracking = -0.5),
     headlineMedium = sans(28, 36, tracking = -0.5),
+    headlineSmall = sans(24, 32, tracking = -0.25),
     titleLarge = sans(24, 32, tracking = -0.25),
     titleMedium = sans(16, 24, FontWeight.Medium),
     titleSmall = sans(14, 20, FontWeight.Medium),

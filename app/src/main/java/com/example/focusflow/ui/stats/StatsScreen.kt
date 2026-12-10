@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.stats
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,14 +47,14 @@ fun StatsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 StatCard(R.string.stats_time_worked) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Figure(R.string.stats_today, formatDuration(stats.todayMinutes))
                         Figure(R.string.stats_week, formatDuration(stats.weekMinutes))
                         Figure(R.string.stats_total, formatDuration(stats.totalMinutes))
                     }
                 }
                 StatCard(R.string.stats_tasks_completed) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Figure(R.string.stats_week, stats.completedThisWeek.toString())
                         Figure(R.string.stats_total, stats.completedTotal.toString())
                         Figure(R.string.stats_completion_rate, "${(stats.completionRate * 100).roundToInt()}%")
@@ -68,7 +69,7 @@ fun StatsScreen(
                     } else {
                         content.projects.forEach { p ->
                             Text("${p.name} · ${p.done}/${p.total}", style = MaterialTheme.typography.bodyMedium)
-                            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
+                            LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                         }
                     }
                 }
@@ -87,7 +88,7 @@ private fun GoalCard(stats: Stats) {
                 stringResource(R.string.stats_goal_progress, formatDuration(stats.weekMinutes), formatDuration(stats.weeklyGoalMinutes)),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            LinearProgressIndicator(progress = { stats.weekGoalProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            LinearProgressIndicator(progress = { stats.weekGoalProgress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), drawStopIndicator = {})
         }
     }
 }
@@ -103,9 +104,9 @@ fun StatCard(titleRes: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Figure(labelRes: Int, value: String) {
-    Column {
-        Text(value, style = MaterialTheme.typography.headlineSmall)
+private fun RowScope.Figure(labelRes: Int, value: String) {
+    Column(Modifier.weight(1f)) {
+        Text(value, style = MaterialTheme.typography.titleLarge)
         Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

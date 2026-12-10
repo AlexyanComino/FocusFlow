@@ -63,7 +63,7 @@ class CriticalFlowsTest : UiTestBase() {
         compose.onNodeWithText(str(R.string.profile_label_email)).performTextInput("not-an-email")
         compose.onNodeWithText(str(R.string.auth_label_password)).performTextInput("secret123")
         compose.onNodeWithText(str(R.string.auth_button_login)).performClick()
-        waitForText("Please enter a valid email address.")
+        waitForText(str(R.string.auth_error_email))
     }
 
     @Test

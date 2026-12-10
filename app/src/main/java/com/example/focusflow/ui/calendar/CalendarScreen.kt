@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.calendar
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -91,6 +92,9 @@ fun CalendarScreen(
 private fun WeekGrid(content: CalendarContent, onOpenTask: (String) -> Unit) {
     val days = remember(content.weekStart) { List(7) { content.weekStart.plusDays(it.toLong()) } }
     val gridLine = MaterialTheme.colorScheme.outlineVariant
+    // Open on the working day (or the first item if it is earlier), not on the night hours.
+    val firstMinute = minOf(8 * 60, content.items.minOfOrNull { it.startMinute } ?: (8 * 60))
+    val firstPixel = with(LocalDensity.current) { (HourHeight * (firstMinute / 60f)).roundToPx() }
     Column {
         Text(
             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(days.first()) + " – " +
@@ -120,7 +124,7 @@ private fun WeekGrid(content: CalendarContent, onOpenTask: (String) -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().verticalScroll(rememberScrollState(firstPixel))) {
             Column(Modifier.width(TimeColumnWidth)) {
                 repeat(24) { h ->
                     Box(Modifier.height(HourHeight)) {
@@ -154,12 +158,13 @@ private fun CalendarBlock(item: CalendarItem, content: CalendarContent, onOpenTa
     val color = content.subjects.firstOrNull { it.id == item.subjectId }?.color?.let(::parseColor)
         ?: MaterialTheme.colorScheme.primary
     val isDeadline = item.kind == CalendarItemKind.DEADLINE
+    val height = (HourHeight * (item.durationMinutes / 60f)).coerceAtLeast(20.dp)
     Box(
         Modifier
             .offset(y = HourHeight * (item.startMinute / 60f))
             .padding(horizontal = 1.dp)
             .fillMaxWidth()
-            .height((HourHeight * (item.durationMinutes / 60f)).coerceAtLeast(20.dp))
+            .height(height)
             .background(color, RoundedCornerShape(4.dp))
             .clickable { onOpenTask(item.taskId) },
     ) {
@@ -167,7 +172,9 @@ private fun CalendarBlock(item: CalendarItem, content: CalendarContent, onOpenTa
             (if (isDeadline) "⏰ " else "") + item.title,
             fontSize = 9.sp,
             color = if (color.luminance() > 0.5f) Color.Black else Color.White,
-            maxLines = 2,
+            lineHeight = 11.sp,
+            // As many lines as the block has room for.
+            maxLines = (height / 13.dp).toInt().coerceAtLeast(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(2.dp),
         )

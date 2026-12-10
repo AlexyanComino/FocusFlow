@@ -1,5 +1,9 @@
 package com.example.focusflow.data.auth
 
+import com.example.focusflow.data.remote.runCatchingApp
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import io.github.jan.supabase.auth.user.UserInfo
 import com.example.focusflow.BuildConfig
 import com.example.focusflow.core.AppError
 import com.example.focusflow.core.DispatcherProvider
@@ -53,14 +57,18 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private fun SessionStatus.toAuthStatus(): AuthStatus = when (this) {
-        is SessionStatus.Authenticated -> {
-            val email = session.user?.email ?: "alex.morgan@focusflow.app"
-            val name = session.user?.userMetadata?.get("display_name")?.toString() ?: "Alex Morgan"
-            AuthStatus.Authenticated(email = email, name = name)
-        }
+        is SessionStatus.Authenticated -> AuthStatus.Authenticated(
+            email = session.user?.email.orEmpty(),
+            name = session.user?.displayName.orEmpty(),
+        )
+        // The token could not be refreshed (offline, server down). The session is kept and retried,
+        // so the user stays signed in and the screens show their own network error.
+        is SessionStatus.RefreshFailure -> AuthStatus.Authenticated(email = "", name = "")
         SessionStatus.Initializing -> AuthStatus.Loading
-        else -> AuthStatus.Unauthenticated
+        is SessionStatus.NotAuthenticated -> AuthStatus.Unauthenticated
     }
+
+    private val UserInfo.displayName get() = userMetadata?.get("display_name")?.jsonPrimitive?.contentOrNull
 
     override suspend fun signIn(email: String, password: String): Result<Unit> {
         return withContext(dispatchers.io) {
@@ -76,7 +84,7 @@ class AuthRepositoryImpl @Inject constructor(
                 }
                 val currentSession = auth.currentSessionOrNull()
                 val userEmail = currentSession?.user?.email ?: email
-                val userName = currentSession?.user?.userMetadata?.get("display_name")?.toString() ?: "Alex Morgan"
+                val userName = currentSession?.user?.displayName.orEmpty()
                 _authStatus.value = AuthStatus.Authenticated(email = userEmail, name = userName)
                 Result.success(Unit)
             } catch (e: Exception) {
@@ -129,6 +137,14 @@ class AuthRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 Result.failure(e.toAppError())
             }
+        }
+    }
+
+    override suspend fun changePassword(newPassword: String): Result<Unit> = withContext(dispatchers.io) {
+        runCatchingApp {
+            if (isPlaceholderConfig) throw AppError.Validation("Changing the password requires a Supabase backend.")
+            auth.updateUser { password = newPassword }
+            Unit
         }
     }
 

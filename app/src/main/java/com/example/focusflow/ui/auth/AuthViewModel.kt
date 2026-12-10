@@ -1,5 +1,7 @@
 package com.example.focusflow.ui.auth
 
+import com.example.focusflow.R
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.data.auth.AuthRepository
@@ -23,6 +25,9 @@ data class AuthUiState(
     val isPasswordVisible: Boolean = false,
     val isConfirmPasswordVisible: Boolean = false,
     val isLoading: Boolean = false,
+    /** An input problem found on the device. */
+    @StringRes val errorRes: Int? = null,
+    /** Why the server refused. */
     val errorMessage: String? = null,
 )
 
@@ -38,27 +43,27 @@ class AuthViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isSignUpMode = !it.isSignUpMode,
-                errorMessage = null,
+                errorMessage = null, errorRes = null,
             )
         }
     }
 
     fun onNameChange(name: String) {
         if (name.length <= 100) {
-            _uiState.update { it.copy(name = name, errorMessage = null) }
+            _uiState.update { it.copy(name = name, errorMessage = null, errorRes = null) }
         }
     }
 
     fun onEmailChange(email: String) {
-        _uiState.update { it.copy(email = email, errorMessage = null) }
+        _uiState.update { it.copy(email = email, errorMessage = null, errorRes = null) }
     }
 
     fun onPasswordChange(password: String) {
-        _uiState.update { it.copy(password = password, errorMessage = null) }
+        _uiState.update { it.copy(password = password, errorMessage = null, errorRes = null) }
     }
 
     fun onConfirmPasswordChange(confirmPassword: String) {
-        _uiState.update { it.copy(confirmPassword = confirmPassword, errorMessage = null) }
+        _uiState.update { it.copy(confirmPassword = confirmPassword, errorMessage = null, errorRes = null) }
     }
 
     fun togglePasswordVisibility() {
@@ -73,28 +78,28 @@ class AuthViewModel @Inject constructor(
         val state = _uiState.value
 
         if (state.email.isBlank() || !EMAIL_REGEX.matches(state.email)) {
-            _uiState.update { it.copy(errorMessage = "Please enter a valid email address.") }
+            _uiState.update { it.copy(errorRes = R.string.auth_error_email) }
             return
         }
 
         if (state.password.length < 6) {
-            _uiState.update { it.copy(errorMessage = "Password must be at least 6 characters.") }
+            _uiState.update { it.copy(errorRes = R.string.auth_error_password) }
             return
         }
 
         if (state.isSignUpMode) {
             if (state.name.isBlank()) {
-                _uiState.update { it.copy(errorMessage = "Please enter your full name.") }
+                _uiState.update { it.copy(errorRes = R.string.auth_error_name) }
                 return
             }
             if (state.password != state.confirmPassword) {
-                _uiState.update { it.copy(errorMessage = "Passwords do not match.") }
+                _uiState.update { it.copy(errorRes = R.string.auth_error_confirm_password) }
                 return
             }
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null) }
 
             val result = if (state.isSignUpMode) {
                 authRepository.signUp(state.email, state.password, state.name)
@@ -113,7 +118,7 @@ class AuthViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(errorMessage = error.localizedMessage ?: "Authentication failed.")
+                        it.copy(errorMessage = error.message)
                     }
                 },
             )
@@ -123,7 +128,7 @@ class AuthViewModel @Inject constructor(
     fun signInWithGoogle() {
         if (_uiState.value.isLoading) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null) }
 
             authRepository.signInWithGoogle().fold(
                 onSuccess = {
@@ -134,7 +139,7 @@ class AuthViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(isLoading = false, errorMessage = error.localizedMessage ?: "Google sign-in failed.")
+                        it.copy(isLoading = false, errorMessage = error.message)
                     }
                 },
             )

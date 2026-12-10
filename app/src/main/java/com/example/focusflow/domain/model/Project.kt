@@ -1,5 +1,6 @@
 package com.example.focusflow.domain.model
 
+import java.io.Serializable
 import java.time.Instant
 
 data class Project(
@@ -7,4 +8,4 @@ data class Project(
     val name: String,
     val subjectId: String?,
     val dueAt: Instant?,
-)
+) : Serializable

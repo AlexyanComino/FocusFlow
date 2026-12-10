@@ -1,5 +1,6 @@
 package com.example.focusflow.domain.model
 
+import java.io.Serializable
 import java.time.Instant
 
 enum class SessionStatus { PLANNED, COMPLETED, SKIPPED }
@@ -13,4 +14,4 @@ data class WorkSession(
     val plannedMinutes: Int?,
     val startedAt: Instant?,
     val actualMinutes: Int?,
-)
+) : Serializable

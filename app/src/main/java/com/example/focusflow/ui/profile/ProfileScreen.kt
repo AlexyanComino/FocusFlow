@@ -1,5 +1,11 @@
 package com.example.focusflow.ui.profile
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.os.Build
 import android.widget.Toast
@@ -81,6 +87,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadProfile() }
 
     // Android 13+: reminders need the notification permission; asked when the toggle is turned on.
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -112,9 +119,9 @@ private fun ProfileContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var showGoalDialog by remember { mutableStateOf(false) }
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showLogoutDialog by remember { mutableStateOf(false) }
+    var showGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var showThemeDialog by rememberSaveable { mutableStateOf(false) }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -323,15 +330,18 @@ private fun ProfileStatsCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatItem(
-                value = "🔥 $streakDays d",
+                icon = Icons.Default.Star,
+                value = "$streakDays d",
                 label = stringResource(R.string.profile_stat_streak),
             )
             StatItem(
-                value = "⏱️ ${formatDuration(totalFocusMinutes)}",
+                icon = Icons.Default.PlayArrow,
+                value = formatDuration(totalFocusMinutes),
                 label = stringResource(R.string.profile_stat_focus),
             )
             StatItem(
-                value = "✅ $completedTasks",
+                icon = Icons.Default.CheckCircle,
+                value = completedTasks.toString(),
                 label = stringResource(R.string.profile_stat_tasks),
             )
         }
@@ -340,10 +350,12 @@ private fun ProfileStatsCard(
 
 @Composable
 private fun StatItem(
+    icon: ImageVector,
     value: String,
     label: String,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
@@ -485,8 +497,8 @@ private fun FocusGoalDialog(
 ) {
     val presets = listOf(15, 25, 45, 60)
     val isPreset = presets.contains(currentGoal)
-    var selectedOption by remember { mutableIntStateOf(if (isPreset) currentGoal else -1) }
-    var customText by remember { mutableStateOf(if (!isPreset) currentGoal.toString() else "") }
+    var selectedOption by rememberSaveable { mutableIntStateOf(if (isPreset) currentGoal else -1) }
+    var customText by rememberSaveable { mutableStateOf(if (!isPreset) currentGoal.toString() else "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

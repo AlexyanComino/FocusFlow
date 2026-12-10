@@ -1,5 +1,6 @@
 package com.example.focusflow.focus
 
+import kotlinx.coroutines.flow.update
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,10 +42,14 @@ class FocusViewModel @Inject constructor(
     fun load() {
         controller.recoverInterrupted()
         viewModelScope.launch {
-            _tasks.value = tasks.getTasks().fold(
-                onSuccess = { list -> UiState.Success(list.filter { it.status != TaskStatus.DONE }) },
-                onFailure = { UiState.Error(it.message.orEmpty()) },
-            )
+            tasks.getTasks()
+                .onSuccess { list ->
+                    val open = list.filter { it.status != TaskStatus.DONE }
+                    // Forget a selection that was finished or deleted elsewhere.
+                    _selectedTask.update { picked -> open.firstOrNull { it.id == picked?.id } }
+                    _tasks.value = UiState.Success(open)
+                }
+                .onFailure { if (_tasks.value !is UiState.Success) _tasks.value = UiState.Error(it.message.orEmpty()) }
         }
     }
 
@@ -55,8 +60,11 @@ class FocusViewModel @Inject constructor(
     fun configure(config: FocusConfig) = controller.configure(config)
 
     fun start() {
-        controller.start(selectedTask.value?.id ?: return)
+        val task = selectedTask.value ?: return
+        controller.start(task.id)
         FocusTimerService.start(context)
+        // Best effort: the timer matters more than the status.
+        if (task.status == TaskStatus.TODO) viewModelScope.launch { tasks.setTaskStatus(task.id, TaskStatus.IN_PROGRESS) }
     }
 
     fun pause() = controller.pause()

@@ -1,5 +1,10 @@
 package com.example.focusflow.focus
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -59,6 +64,8 @@ fun FocusScreen(
     val tasksState by viewModel.openTasks.collectAsStateWithLifecycle()
     val selected by viewModel.selectedTask.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The tab keeps its ViewModel, so tasks added elsewhere only show up if reloaded.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
 
     // Android 13+: the ongoing notification needs this permission. The timer works without it.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.start() }
@@ -252,9 +259,20 @@ private fun ConfigFields(config: FocusConfig, onChange: (FocusConfig) -> Unit) {
 
             @Composable
             fun field(label: Int, value: Int, max: Int, update: (Int) -> FocusConfig) {
+                // The typed text is kept apart so the field can be emptied before typing a new number.
+                var text by rememberSaveable(value) { mutableStateOf(value.toString()) }
                 OutlinedTextField(
-                    value = value.toString(),
-                    onValueChange = { v -> v.toIntOrNull()?.takeIf { it in 1..max }?.let { onChange(update(it)) } },
+                    value = text,
+                    onValueChange = { v ->
+                        val n = v.toIntOrNull()
+                        if (v.isEmpty()) {
+                            text = v
+                        } else if (v.all(Char::isDigit) && n != null && n in 1..max) {
+                            text = v
+                            onChange(update(n))
+                        }
+                    },
+                    isError = text.isEmpty(),
                     label = { Text(stringResource(label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

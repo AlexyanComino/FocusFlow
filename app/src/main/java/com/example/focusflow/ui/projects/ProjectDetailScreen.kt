@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.projects
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -61,7 +62,7 @@ fun ProjectDetailScreen(
                         Text(stringResource(R.string.project_due, formatDate(it)), style = MaterialTheme.typography.bodyMedium)
                     }
                     Text(
-                        stringResource(R.string.project_progress, done, detail.tasks.size),
+                        pluralStringResource(R.plurals.project_progress, detail.tasks.size, done, detail.tasks.size),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     LinearProgressIndicator(

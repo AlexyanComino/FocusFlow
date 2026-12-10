@@ -1,5 +1,6 @@
 package com.example.focusflow.domain.repository
 
+import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskInput
 
@@ -13,6 +14,6 @@ interface TaskRepository {
     suspend fun updateTask(id: String, input: TaskInput): Result<Unit>
     suspend fun deleteTask(id: String): Result<Unit>
 
-    /** Marks the task done or back to todo; the database maintains `completed_at`. */
-    suspend fun setTaskDone(id: String, done: Boolean): Result<Unit>
+    /** The database maintains `completed_at`. */
+    suspend fun setTaskStatus(id: String, status: TaskStatus): Result<Unit>
 }

@@ -73,7 +73,10 @@ class FocusTimerController @Inject constructor(
     fun start(taskId: String) {
         this.taskId = taskId
         val s = _state.value
-        _state.value = s.start(now())
+        val now = now()
+        // Otherwise the last tick, possibly minutes old, is shown against the new end time.
+        _now.value = now
+        _state.value = s.start(now)
         if (s.phase == FocusPhase.WORK && !s.active) beginWork(s.config.workMinutes)
         startTicker()
     }
@@ -81,18 +84,22 @@ class FocusTimerController @Inject constructor(
     fun pause() = _state.update { it.pause(now()) }
 
     fun resume() {
-        _state.update { it.resume(now()) }
+        _now.value = now()
+        _state.update { it.resume(_now.value) }
         startTicker()
     }
 
-    fun stop() {
+    /** Returns the upload of the time worked, if there is one to wait for. */
+    fun stop(): Job? {
+        var upload: Job? = null
         ticker?.cancel()
         val s = _state.value
         if (s.active && s.phase == FocusPhase.WORK) {
             val minutes = (s.elapsed(now()) / 60_000).toInt()
-            if (minutes >= 1) finishWork(minutes) else clearPending()
+            if (minutes >= 1) upload = finishWork(minutes) else clearPending()
         }
         _state.update { it.stop() }
+        return upload
     }
 
     /** Credits a focus phase that was interrupted by the process dying. Safe to call repeatedly. */
@@ -115,12 +122,16 @@ class FocusTimerController @Inject constructor(
             .apply()
     }
 
-    private fun finishWork(minutes: Int) {
-        val id = taskId ?: return clearPending()
-        val startedAt = workStartedAt ?: return clearPending()
+    private fun finishWork(minutes: Int): Job? {
+        val id = taskId
+        val startedAt = workStartedAt
+        if (id == null || startedAt == null) {
+            clearPending()
+            return null
+        }
         workStartedAt = null
         persistClosed(minutes)
-        upload(id, startedAt, minutes)
+        return upload(id, startedAt, minutes)
     }
 
     private fun persistClosed(minutes: Int) = prefs.edit().putInt(KEY_MINUTES, minutes).apply()
@@ -128,9 +139,12 @@ class FocusTimerController @Inject constructor(
     private fun clearPending() = prefs.edit().clear().apply()
 
     /** On failure the pending record stays in the preferences and is retried by [recoverInterrupted]. */
-    private fun upload(taskId: String, startedAt: Instant, minutes: Int) {
-        if (minutes < 1) return clearPending()
-        scope.launch {
+    private fun upload(taskId: String, startedAt: Instant, minutes: Int): Job? {
+        if (minutes < 1) {
+            clearPending()
+            return null
+        }
+        return scope.launch {
             sessions.recordCompletedSession(taskId, startedAt, minutes).onSuccess {
                 // Only clear if no newer phase has started meanwhile.
                 if (prefs.getLong(KEY_STARTED, 0) == startedAt.toEpochMilli()) clearPending()
@@ -141,7 +155,10 @@ class FocusTimerController @Inject constructor(
     /** Skips a break; work phases cannot be skipped, stop them instead. */
     fun skipBreak() {
         val s = _state.value
-        if (s.active && s.phase != FocusPhase.WORK) _state.update { it.advance(now()) }
+        if (s.active && s.phase != FocusPhase.WORK) {
+            _now.value = now()
+            _state.update { it.advance(_now.value) }
+        }
     }
 
     private fun startTicker() {

@@ -1,5 +1,7 @@
 package com.example.focusflow.ui.profile
 
+import com.example.focusflow.data.ProfileExtrasStore
+import com.example.focusflow.data.ProfileExtras
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.DispatcherProvider
@@ -48,6 +50,7 @@ class ProfileViewModel @Inject constructor(
     private val reminders: ReminderScheduler,
     private val settings: SettingsStore,
     private val timer: FocusTimerController,
+    private val extras: ProfileExtrasStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<ProfileData>>(UiState.Loading)
@@ -63,12 +66,17 @@ class ProfileViewModel @Inject constructor(
         loadProfile()
     }
 
+    /** Also called when the tab is shown again; keeps the current content while refreshing. */
     fun loadProfile() {
-        _uiState.value = UiState.Loading
+        if (_uiState.value !is UiState.Success) _uiState.value = UiState.Loading
         viewModelScope.launch {
             profileRepository.getProfile()
                 .onSuccess {
+                    val saved = extras.load(it.email)
                     currentData = currentData.copy(
+                        bio = saved.bio,
+                        avatarIndex = saved.avatarIndex,
+                        profileImageUri = saved.imageUri,
                         name = it.displayName,
                         email = it.email,
                         weeklyGoalMinutes = it.weeklyGoalMinutes,
@@ -88,7 +96,9 @@ class ProfileViewModel @Inject constructor(
                     }
                     _uiState.value = UiState.Success(currentData)
                 }
-                .onFailure { _uiState.value = UiState.Error(it.message ?: "Could not load profile") }
+                .onFailure {
+                    if (_uiState.value !is UiState.Success) _uiState.value = UiState.Error(it.message.orEmpty())
+                }
         }
     }
 
@@ -104,7 +114,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val result = profileRepository.updateProfile(name, weeklyGoalMinutes)
             if (result.isSuccess) {
-                // bio and avatar are not stored in `profiles` yet: kept in memory only.
+                extras.save(currentData.email, ProfileExtras(bio, avatarIndex, profileImageUri))
                 currentData = currentData.copy(
                     name = name.trim(),
                     weeklyGoalMinutes = weeklyGoalMinutes,
@@ -116,6 +126,10 @@ class ProfileViewModel @Inject constructor(
             }
             onDone(result)
         }
+    }
+
+    fun changePassword(newPassword: String, onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch { onDone(authRepository.changePassword(newPassword)) }
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {
@@ -140,6 +154,9 @@ class ProfileViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
+            // Nothing of this account may keep running: save the time worked while still signed in.
+            timer.stop()?.join()
+            reminders.schedule(emptyList())
             authRepository.signOut()
         }
     }

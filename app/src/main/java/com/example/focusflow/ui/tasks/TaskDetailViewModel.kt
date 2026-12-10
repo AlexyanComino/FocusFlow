@@ -1,5 +1,6 @@
 package com.example.focusflow.ui.tasks
 
+import com.example.focusflow.domain.model.TaskStatus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -69,6 +70,8 @@ class TaskDetailViewModel @Inject constructor(
             )
         }
     }
+
+    fun setStatus(status: TaskStatus) = write { tasks.setTaskStatus(taskId, status) }
 
     fun plan(blocks: List<PlannedBlock>) = write { sessions.planSessions(taskId, blocks) }
 

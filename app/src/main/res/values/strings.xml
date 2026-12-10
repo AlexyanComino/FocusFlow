@@ -7,7 +7,6 @@
     <string name="nav_stats">Stats</string>
     <string name="nav_profile">Profile</string>
 
-    <string name="placeholder_coming_soon">Coming soon</string>
 
     <!-- Profile Screen -->
     <string name="profile_edit">Edit Profile</string>
@@ -22,12 +21,10 @@
     <string name="appearance_light">Light mode</string>
     <string name="appearance_dark">Dark mode</string>
     <string name="profile_option_theme">Appearance</string>
-    <string name="profile_option_security">Account &amp; Security</string>
     <string name="profile_logout">Log Out</string>
 
     <!-- Profile Screen & Edit Screen -->
     <string name="profile_edit_screen_title">Edit Profile</string>
-    <string name="profile_edit_change_photo">Change Avatar</string>
     <string name="profile_edit_pick_device_photo">Choose from Gallery</string>
     <string name="profile_label_name">Name</string>
     <string name="profile_label_weekly_goal">Weekly study goal (hours)</string>
@@ -39,15 +36,14 @@
     <string name="profile_action_back">Back</string>
     <string name="profile_edit_security_section">Account &amp; Security</string>
     <string name="profile_edit_change_password">Change Password</string>
-    <string name="profile_edit_password_toast">Password reset link sent to your email</string>
+    <string name="password_new">New password</string>
+    <string name="password_changed_toast">Password changed</string>
     <string name="profile_goals_dialog_title">Focus session length</string>
     <string name="profile_goals_custom">Custom</string>
     <string name="profile_goals_custom_placeholder">Enter minutes (e.g. 30)</string>
     <string name="profile_theme_dialog_title">Appearance</string>
     <string name="profile_logout_confirm_title">Log Out</string>
     <string name="profile_logout_confirm_message">Are you sure you want to log out of FocusFlow?</string>
-    <string name="profile_security_title">Account &amp; Security</string>
-    <string name="profile_security_info">Logged in with Email. Two-Factor Authentication is currently inactive.</string>
     <string name="profile_logged_out_toast">Logged out successfully</string>
     <string name="profile_saved_toast">Profile updated</string>
 
@@ -62,15 +58,17 @@
     <string name="auth_button_register">Sign Up</string>
     <string name="auth_switch_to_register">Don\'t have an account? Sign Up</string>
     <string name="auth_switch_to_login">Already have an account? Sign In</string>
-    <string name="auth_error_email">Please enter a valid email address</string>
-    <string name="auth_error_password">Password must be at least 6 characters</string>
-    <string name="auth_error_confirm_password">Passwords do not match</string>
-    <string name="auth_error_name">Please enter your full name (max 100 chars)</string>
+    <string name="auth_error_email">Please enter a valid email address.</string>
+    <string name="auth_error_password">Password must be at least 6 characters.</string>
+    <string name="auth_error_confirm_password">Passwords do not match.</string>
+    <string name="auth_error_name">Please enter your full name.</string>
     <string name="auth_google_signin">Continue with Google</string>
     <string name="auth_or">or</string>
 
     <!-- Shared -->
     <string name="action_retry">Retry</string>
+    <string name="action_show">Show</string>
+    <string name="action_hide">Hide</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="action_ok">OK</string>
@@ -94,14 +92,16 @@
     <string name="projects_delete_title">Delete %1$s?</string>
     <string name="projects_delete_message">Its tasks are kept but are no longer attached to a project.</string>
     <string name="project_due">Due %1$s</string>
-    <string name="project_progress">%1$d of %2$d tasks done</string>
+    <plurals name="project_progress">
+        <item quantity="one">%1$d of %2$d task done</item>
+        <item quantity="other">%1$d of %2$d tasks done</item>
+    </plurals>
     <string name="project_no_tasks">No task in this project yet.</string>
 
     <!-- Tasks -->
     <string name="none">None</string>
     <string name="project_none">No project</string>
     <string name="task_add">New task</string>
-    <string name="tasks_empty">No task yet. Tap + to add your first assignment, exam or project task.</string>
     <string name="task_form_title">Task</string>
     <string name="task_detail_title">Task details</string>
     <string name="task_label_title">Title</string>
@@ -130,9 +130,17 @@
     <string name="sort_due">Due date</string>
     <string name="sort_priority">Priority</string>
     <string name="sort_smart">What to do now</string>
+    <string name="reason_first">Do this first: %1$s, %2$s of work, %3$s priority</string>
+    <string name="reason_no_deadline">no deadline</string>
+    <string name="reason_overdue">overdue</string>
+    <string name="reason_today">due today</string>
+    <string name="reason_tomorrow">due tomorrow</string>
+    <plurals name="reason_days">
+        <item quantity="one">due in %1$d day</item>
+        <item quantity="other">due in %1$d days</item>
+    </plurals>
     <string name="task_due_today">Due today</string>
     <string name="task_urgent">Urgent</string>
-    <string name="task_score_breakdown">Urgency %1$d%% · Importance %2$d%% · Effort %3$d%%</string>
     <string name="calendar_previous_week">Previous week</string>
     <string name="calendar_next_week">Next week</string>
     <string name="calendar_today">Today</string>
@@ -143,7 +151,10 @@
     <string name="planning_duration">Duration (minutes)</string>
     <string name="planning_max_block">Max session length (minutes)</string>
     <string name="planning_split">Split the remaining time, one session per day</string>
-    <string name="planning_split_preview">%1$d sessions for %2$s</string>
+    <plurals name="planning_split_preview">
+        <item quantity="one">%1$d session for %2$s</item>
+        <item quantity="other">%1$d sessions for %2$s</item>
+    </plurals>
     <string name="planning_after_deadline">This session ends after the deadline.</string>
     <!-- Focus timer -->
     <string name="focus_phase_work">Focus</string>
@@ -170,7 +181,7 @@
     <string name="task_time_worked">Time worked</string>
     <string name="suggestion_title">Plan "%1$s"?</string>
     <string name="suggestion_overdue">Already overdue: these sessions are after the deadline.</string>
-    <string name="suggestion_unplaced">%1$s do not fit before the deadline.</string>
+    <string name="suggestion_unplaced">Not enough time before the deadline for %1$s.</string>
     <string name="suggestion_accept">Accept</string>
     <string name="suggestion_dismiss">Dismiss</string>
     <string name="stats_time_worked">Time worked</string>
