@@ -1,5 +1,6 @@
 package com.example.focusflow
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,14 +16,18 @@ import com.example.focusflow.data.SettingsStore
 import com.example.focusflow.ui.navigation.FocusFlowApp
 import com.example.focusflow.ui.theme.FocusFlowTheme
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.handleDeeplinks
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsStore
+    @Inject lateinit var supabase: SupabaseClient
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleAuthDeeplink(intent)
         setContent {
             val appearance by settings.appearance.collectAsState()
             val dark = when (appearance) {
@@ -40,5 +45,17 @@ class MainActivity : ComponentActivity() {
                 FocusFlowApp()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAuthDeeplink(intent)
+    }
+
+    private fun handleAuthDeeplink(intent: Intent?) {
+        // Import a session from a confirmation / OTP deep link (focusflow://auth/...).
+        // No-op when the activity was opened normally (intent.data is null).
+        intent?.let { supabase.handleDeeplinks(it) }
     }
 }
