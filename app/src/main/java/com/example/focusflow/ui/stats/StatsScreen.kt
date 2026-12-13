@@ -19,13 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.focusflow.R
+import com.example.focusflow.domain.EstimateAccuracy
 import com.example.focusflow.domain.Stats
+import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.tasks.formatDuration
 import kotlin.math.roundToInt
@@ -63,6 +66,7 @@ fun StatsScreen(
                 GoalCard(stats)
                 StatCard(R.string.stats_chart_week) { WeekBarChart(stats.dailyMinutes) }
                 StatCard(R.string.stats_chart_subjects) { SubjectBreakdown(stats.minutesBySubject, content.subjects) }
+                StatCard(R.string.stats_chart_estimates) { EstimateComparison(content.accuracy, content.subjects) }
                 StatCard(R.string.stats_chart_projects) {
                     if (content.projects.isEmpty()) {
                         Text(stringResource(R.string.stats_no_data))
@@ -74,6 +78,29 @@ fun StatsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Text only, so that it reads the same in both themes and with a screen reader. */
+@Composable
+private fun EstimateComparison(accuracy: Map<String, EstimateAccuracy>, subjects: List<Subject>) {
+    val compared = subjects.mapNotNull { s -> accuracy[s.id]?.let { s to it } }
+    if (compared.isEmpty()) {
+        Text(stringResource(R.string.stats_estimates_empty))
+        return
+    }
+    compared.forEach { (subject, a) ->
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+            Text(subject.name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(
+                    R.string.stats_estimate_figures,
+                    formatDuration(a.estimatedMinutes), formatDuration(a.trackedMinutes), a.factor,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -3,6 +3,8 @@ package com.example.focusflow.ui.stats
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
+import com.example.focusflow.domain.EstimateAccuracy
+import com.example.focusflow.domain.estimateAccuracy
 import com.example.focusflow.domain.ProjectProgress
 import com.example.focusflow.domain.Stats
 import com.example.focusflow.domain.model.Subject
@@ -21,7 +23,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class StatsContent(val stats: Stats, val subjects: List<Subject>, val projects: List<ProjectProgress>)
+data class StatsContent(
+    val stats: Stats,
+    val subjects: List<Subject>,
+    val projects: List<ProjectProgress>,
+    val accuracy: Map<String, EstimateAccuracy>,
+)
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
@@ -44,16 +51,18 @@ class StatsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = runCatching {
                 val allTasks = tasks.getTasks().getOrThrow()
+                val allSessions = sessions.getAllSessions().getOrThrow()
                 StatsContent(
                     computeStats(
                         allTasks,
-                        sessions.getAllSessions().getOrThrow(),
+                        allSessions,
                         profile.getProfile().getOrThrow().weeklyGoalMinutes,
                         clock.instant(),
                         clock.zone,
                     ),
                     subjects.getSubjects().getOrThrow(),
                     projectProgress(projects.getProjects().getOrThrow(), allTasks),
+                    estimateAccuracy(allTasks, allSessions),
                 )
             }.fold(
                 onSuccess = { UiState.Success(it) },

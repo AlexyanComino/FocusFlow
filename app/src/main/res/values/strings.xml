@@ -198,6 +198,9 @@
     <string name="stats_chart_week">Minutes worked this week</string>
     <string name="stats_chart_subjects">Time by subject</string>
     <string name="stats_chart_projects">Project progress</string>
+    <string name="stats_chart_estimates">Estimated vs. tracked time</string>
+    <string name="stats_estimate_figures">Estimated %1$s · tracked %2$s · %3$.1fx</string>
+    <string name="stats_estimates_empty">Needs 3 finished tasks in a subject, timed with the focus timer, to compare your estimates.</string>
     <string name="stats_no_data">No data yet. Finish a focus session to see it here.</string>
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>

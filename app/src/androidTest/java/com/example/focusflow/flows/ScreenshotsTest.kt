@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.focusflow.R
@@ -91,6 +92,14 @@ class ScreenshotsTest : UiTestBase() {
                     day.atTime(15, 0).atZone(zone).toInstant().truncatedTo(ChronoUnit.SECONDS), minutes))
             }
         }
+        // Finished and timed in earlier weeks, for the estimate comparison
+        listOf("Trigonometry sheet" to 75, "Probability quiz prep" to 90, "Vectors exercises" to 85)
+            .forEachIndexed { i, (title, minutes) ->
+                val done = task(title, math, null, at(-14L - i, 10), Priority.LOW, 60, status = TaskStatus.DONE)
+                tasks.tasks[tasks.tasks.lastIndex] = done.copy(completedAt = at(-14L - i, 16))
+                sessions.sessions.add(WorkSession(UUID.randomUUID().toString(), done.id, SessionStatus.COMPLETED,
+                    null, null, at(-14L - i, 15), minutes))
+            }
         return exam
     }
 
@@ -147,6 +156,7 @@ class ScreenshotsTest : UiTestBase() {
 
         compose.onNodeWithText(str(R.string.nav_stats)).performClick()
         waitForText(str(R.string.stats_time_worked))
+        compose.onNodeWithText(str(R.string.stats_chart_projects)).performScrollTo()
         shot("11-stats")
 
         compose.onNodeWithText(str(R.string.nav_profile)).performClick()

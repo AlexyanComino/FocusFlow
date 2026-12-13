@@ -186,4 +186,22 @@ class CriticalFlowsTest : UiTestBase() {
         waitForText("90")
         compose.onNodeWithText(hint).assertDoesNotExist()
     }
+
+    @Test
+    fun statsCompareEstimatedAndTrackedTime() {
+        seedMathHistory()
+        launchApp(signedIn = true, onboardingDone = true)
+        compose.onNodeWithText(str(R.string.nav_stats)).performClick()
+        waitForText(str(R.string.stats_time_worked))
+        val figures = str(R.string.stats_estimate_figures, formatDuration(180), formatDuration(270), 1.5)
+        compose.onNode(hasText("Mathematics") and hasText(figures)).performScrollTo().assertExists()
+    }
+
+    @Test
+    fun statsExplainWhatIsNeededToCompareEstimates() {
+        launchApp(signedIn = true, onboardingDone = true)
+        compose.onNodeWithText(str(R.string.nav_stats)).performClick()
+        waitForText(str(R.string.stats_time_worked))
+        compose.onNodeWithText(str(R.string.stats_estimates_empty)).performScrollTo().assertExists()
+    }
 }
