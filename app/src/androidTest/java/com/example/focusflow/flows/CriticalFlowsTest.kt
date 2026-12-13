@@ -1,5 +1,12 @@
 package com.example.focusflow.flows
 
+import javax.inject.Inject
+import java.time.Instant
+import androidx.compose.ui.test.performScrollTo
+import com.example.focusflow.ui.tasks.formatDuration
+import com.example.focusflow.fakes.FakeSubjectRepository
+import com.example.focusflow.domain.model.WorkSession
+import com.example.focusflow.domain.model.Subject
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -26,6 +33,8 @@ import org.junit.runner.RunWith
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class CriticalFlowsTest : UiTestBase() {
+    @Inject lateinit var subjects: FakeSubjectRepository
+
 
     @Test
     fun signUpSignOutAndSignInAgain() {
@@ -151,5 +160,30 @@ class CriticalFlowsTest : UiTestBase() {
             compose.onNodeWithContentDescription(str(R.string.calendar_next_week)).performClick()
         }
         waitForText("Prepare presentation")
+    }
+
+    /** Three done Mathematics tasks that took 1.5 times their estimate. */
+    private fun seedMathHistory() {
+        subjects.subjects += Subject("math", "Mathematics", "#4A90E2")
+        repeat(3) {
+            val done = tasks.seed("Done $it").copy(subjectId = "math", status = TaskStatus.DONE)
+            tasks.tasks.replaceAll { t -> if (t.id == done.id) done else t }
+            sessions.sessions += WorkSession("s$it", done.id, SessionStatus.COMPLETED, null, null, Instant.now(), 90)
+        }
+    }
+
+    @Test
+    fun taskFormAppliesTheCorrectedEstimateOnce() {
+        seedMathHistory()
+        launchApp(signedIn = true, onboardingDone = true)
+        compose.onNodeWithContentDescription(str(R.string.task_add)).performClick()
+        waitForText(str(R.string.task_label_title))
+        compose.onNodeWithText(str(R.string.subjects_title)).performClick()
+        compose.onNodeWithText("Mathematics").performClick()
+        val hint = str(R.string.estimate_hint, 1.5, "Mathematics")
+        waitForText(hint)
+        compose.onNodeWithText(str(R.string.estimate_apply, formatDuration(90))).performScrollTo().performClick()
+        waitForText("90")
+        compose.onNodeWithText(hint).assertDoesNotExist()
     }
 }

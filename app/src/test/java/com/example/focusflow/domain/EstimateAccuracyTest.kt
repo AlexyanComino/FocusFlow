@@ -46,4 +46,25 @@ class EstimateAccuracyTest {
         val none = tasks.map { it.copy(subjectId = null) }
         assertEquals(emptyMap<String, EstimateAccuracy>(), estimateAccuracy(none, sessions))
     }
+
+    @Test
+    fun correctedEstimateIsRoundedToFiveMinutes() {
+        assertEquals(85, EstimateAccuracy(100, 140).correct(60))
+        assertEquals(30, EstimateAccuracy(100, 50).correct(60))
+        assertEquals(5, EstimateAccuracy(100, 25).correct(5 + 5))
+    }
+
+    @Test
+    fun noCorrectionWithinFifteenPercent() {
+        assertNull(EstimateAccuracy(100, 115).correct(60))
+        assertNull(EstimateAccuracy(100, 85).correct(60))
+        assertEquals(70, EstimateAccuracy(100, 116).correct(60))
+        assertEquals(50, EstimateAccuracy(100, 84).correct(60))
+    }
+
+    @Test
+    fun noCorrectionWhenItWouldNotChangeTheEstimate() {
+        assertNull(EstimateAccuracy(100, 120).correct(10))
+        assertNull(EstimateAccuracy(100, 150).correct(0))
+    }
 }

@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -97,6 +98,8 @@ fun TaskFormScreen(
             var pickingDate by rememberSaveable { mutableStateOf(false) }
             var pickingTime by rememberSaveable { mutableStateOf(false) }
             val estimateMinutes = estimate.toIntOrNull() ?: 0
+            // Hides the hint once applied, so that a second tap cannot correct the corrected value.
+            var applied by rememberSaveable { mutableStateOf<String?>(null) }
             val none = stringResource(R.string.subject_none)
             val noProject = stringResource(R.string.project_none)
 
@@ -168,6 +171,20 @@ fun TaskFormScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                val subject = content.subjects.firstOrNull { it.id == subjectId }
+                val accuracy = content.accuracy[subjectId]
+                val corrected = accuracy?.correct(estimateMinutes)
+                if (subject != null && corrected != null && applied != "$subjectId:$estimate") {
+                    Column {
+                        Text(
+                            stringResource(R.string.estimate_hint, accuracy.factor, subject.name),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        TextButton(onClick = { estimate = corrected.toString(); applied = "$subjectId:$corrected" }) {
+                            Text(stringResource(R.string.estimate_apply, formatDuration(corrected)))
+                        }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EstimatePresets.take(4).forEach { m ->
                         FilterChip(

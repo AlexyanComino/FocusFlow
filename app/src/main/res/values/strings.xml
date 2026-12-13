@@ -111,6 +111,8 @@
     <string name="task_label_due">Due</string>
     <string name="task_label_estimate">Estimated time (minutes)</string>
     <string name="task_label_estimate_short">Estimated time</string>
+    <string name="estimate_hint">You usually take %1$.1fx your estimate in %2$s</string>
+    <string name="estimate_apply">Use %1$s</string>
     <string name="task_type_assignment">Assignment</string>
     <string name="task_type_exam">Exam</string>
     <string name="task_type_project">Project task</string>

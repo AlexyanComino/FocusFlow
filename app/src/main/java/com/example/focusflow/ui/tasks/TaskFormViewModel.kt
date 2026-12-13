@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
+import com.example.focusflow.domain.EstimateAccuracy
+import com.example.focusflow.domain.estimateAccuracy
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.domain.model.Task
@@ -11,6 +13,7 @@ import com.example.focusflow.domain.model.TaskInput
 import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.repository.WorkSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -20,8 +23,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-/** [task] is null when creating. */
-data class TaskFormContent(val task: Task?, val subjects: List<Subject>, val projects: List<Project>)
+/** [task] is null when creating. [accuracy] is per subject id. */
+data class TaskFormContent(
+    val task: Task?,
+    val subjects: List<Subject>,
+    val projects: List<Project>,
+    val accuracy: Map<String, EstimateAccuracy>,
+)
 
 @HiltViewModel
 class TaskFormViewModel @Inject constructor(
@@ -29,6 +37,7 @@ class TaskFormViewModel @Inject constructor(
     private val tasks: TaskRepository,
     private val subjects: SubjectRepository,
     private val projects: ProjectRepository,
+    private val sessions: WorkSessionRepository,
 ) : ViewModel() {
 
     private val taskId = savedStateHandle.get<String>("taskId") // TaskFormRoute.taskId; toRoute() needs Android Bundle in tests
@@ -50,6 +59,11 @@ class TaskFormViewModel @Inject constructor(
                     task = taskId?.let { tasks.getTask(it).getOrThrow() },
                     subjects = subjects.getSubjects().getOrThrow(),
                     projects = projects.getProjects().getOrThrow(),
+                    // The hint is optional: without history the form still opens.
+                    accuracy = estimateAccuracy(
+                        tasks.getTasks().getOrDefault(emptyList()),
+                        sessions.getAllSessions().getOrDefault(emptyList()),
+                    ),
                 )
             }.fold(
                 onSuccess = { UiState.Success(it) },

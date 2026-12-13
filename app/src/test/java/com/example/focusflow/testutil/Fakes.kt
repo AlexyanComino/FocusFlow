@@ -74,7 +74,9 @@ class FakeWorkSessionRepository(val sessions: MutableList<WorkSession> = mutable
     override suspend fun moveSession(id: String, block: PlannedBlock) = Result.success(Unit)
     override suspend fun deleteSession(id: String) = Result.success(Unit)
     override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int) = Result.success(Unit)
-    override suspend fun getAllSessions() = Result.success(sessions.toList())
+    var historyFailure: AppError? = null
+    override suspend fun getAllSessions() =
+        historyFailure?.let { Result.failure(it) } ?: Result.success(sessions.toList())
 }
 
 class FakeReminderScheduler : com.example.focusflow.domain.ReminderScheduler {
