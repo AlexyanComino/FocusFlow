@@ -59,7 +59,7 @@ fun PlanningSection(
     onMove: (String, PlannedBlock) -> Unit,
     onDelete: (String) -> Unit,
 ) {
-    val remaining = remainingUnplannedMinutes(task, sessions)
+    val remaining = remainingUnplannedMinutes(task, sessions, Instant.now())
     // null = closed; a blank-id session = new
     var editing by rememberSaveable { mutableStateOf<WorkSession?>(null) }
     val planned = sessions.filter { it.status == SessionStatus.PLANNED }

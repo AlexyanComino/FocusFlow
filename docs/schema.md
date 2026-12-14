@@ -93,7 +93,7 @@ A block of work on a task.
 | `skipped` | A planned session the user did not do | none |
 
 - Time worked (statistics) = sum of `actual_minutes` of `completed` sessions, grouped by `started_at`.
-- Remaining unplanned time of a task = `estimated_minutes` - planned and completed minutes.
+- Remaining unplanned time of a task = `estimated_minutes` - completed minutes and the planned minutes of sessions that are not over yet.
 
 ## Relations and deletion rules
 

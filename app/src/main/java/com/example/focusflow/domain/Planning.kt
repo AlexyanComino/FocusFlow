@@ -19,11 +19,17 @@ fun splitEstimate(totalMinutes: Int, maxBlock: Int = DEFAULT_BLOCK_MINUTES): Lis
     return List(count) { if (it < extra) base + 1 else base }
 }
 
-/** Estimate minus what is already planned or done, never below 0. */
-fun remainingUnplannedMinutes(task: Task, sessions: List<WorkSession>): Int {
+/**
+ * Estimate minus what is done or still planned, never below 0. A planned session that is over was
+ * either recorded as completed work or missed, so it no longer counts.
+ */
+fun remainingUnplannedMinutes(task: Task, sessions: List<WorkSession>, now: Instant): Int {
     val used = sessions.sumOf {
         when (it.status) {
-            SessionStatus.PLANNED -> it.plannedMinutes ?: 0
+            SessionStatus.PLANNED -> {
+                val minutes = it.plannedMinutes ?: 0
+                if (it.plannedStart?.plusSeconds(minutes * 60L)?.isAfter(now) == true) minutes else 0
+            }
             SessionStatus.COMPLETED -> it.actualMinutes ?: 0
             SessionStatus.SKIPPED -> 0
         }

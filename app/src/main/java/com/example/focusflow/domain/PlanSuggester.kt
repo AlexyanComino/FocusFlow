@@ -57,7 +57,7 @@ class PlanSuggester(
             .mapNotNull { t -> scores[t.id]?.takeIf { it.overdue || it.score >= urgentScore }?.let { t to it } }
             .sortedByDescending { (_, s) -> s.score }
             .mapNotNull { (task, score) ->
-                val remaining = remainingUnplannedMinutes(task, sessions.filter { it.taskId == task.id })
+                val remaining = remainingUnplannedMinutes(task, sessions.filter { it.taskId == task.id }, now)
                 if (remaining <= 0) return@mapNotNull null
                 val lastDay = if (score.overdue || task.dueAt == null) today.plusDays(horizonDays - 1L)
                 else minOf(task.dueAt.atZone(zone).toLocalDate(), today.plusDays(horizonDays - 1L))
