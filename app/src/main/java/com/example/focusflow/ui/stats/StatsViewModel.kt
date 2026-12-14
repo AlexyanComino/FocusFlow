@@ -18,6 +18,8 @@ import com.example.focusflow.domain.repository.WorkSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,20 +52,25 @@ class StatsViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch {
             _uiState.value = runCatching {
-                val allTasks = tasks.getTasks().getOrThrow()
-                val allSessions = sessions.getAllSessions().getOrThrow()
-                StatsContent(
-                    computeStats(
-                        allTasks,
-                        allSessions,
-                        profile.getProfile().getOrThrow().weeklyGoalMinutes,
-                        clock.instant(),
-                        clock.zone,
-                    ),
-                    subjects.getSubjects().getOrThrow(),
-                    projectProgress(projects.getProjects().getOrThrow(), allTasks),
-                    estimateAccuracy(allTasks, allSessions),
-                )
+                coroutineScope {
+                    val allTasks = async { tasks.getTasks().getOrThrow() }
+                    val allSessions = async { sessions.getAllSessions().getOrThrow() }
+                    val userProfile = async { profile.getProfile().getOrThrow() }
+                    val allSubjects = async { subjects.getSubjects().getOrThrow() }
+                    val allProjects = async { projects.getProjects().getOrThrow() }
+                    StatsContent(
+                        computeStats(
+                            allTasks.await(),
+                            allSessions.await(),
+                            userProfile.await().weeklyGoalMinutes,
+                            clock.instant(),
+                            clock.zone,
+                        ),
+                        allSubjects.await(),
+                        projectProgress(allProjects.await(), allTasks.await()),
+                        estimateAccuracy(allTasks.await(), allSessions.await()),
+                    )
+                }
             }.fold(
                 onSuccess = { UiState.Success(it) },
                 // A failed refresh keeps what is already on screen.

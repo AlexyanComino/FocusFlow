@@ -4,28 +4,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.PlanSuggester
-import com.example.focusflow.domain.ReminderScheduler
-import com.example.focusflow.domain.buildReminders
-import com.example.focusflow.domain.refresh
 import com.example.focusflow.domain.PriorityCalculator
 import com.example.focusflow.domain.PriorityScore
+import com.example.focusflow.domain.ReminderScheduler
 import com.example.focusflow.domain.TaskFilter
-import com.example.focusflow.domain.TaskSuggestion
 import com.example.focusflow.domain.TaskSort
+import com.example.focusflow.domain.TaskSuggestion
+import com.example.focusflow.domain.buildReminders
 import com.example.focusflow.domain.filterAndSort
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.WorkSession
+import com.example.focusflow.domain.refresh
 import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
 import com.example.focusflow.domain.repository.WorkSessionRepository
-import java.time.Clock
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,28 +75,25 @@ class TaskListViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch {
             runCatching {
-                listOf(
-                    tasks.getTasks().getOrThrow(), subjects.getSubjects().getOrThrow(),
-                    projects.getProjects().getOrThrow(), sessions.getAllSessions().getOrThrow(),
-                )
-            }.onSuccess { r ->
-                @Suppress("UNCHECKED_CAST")
-                val t = r[0] as List<Task>
-                @Suppress("UNCHECKED_CAST")
-                val s = r[1] as List<Subject>
-                @Suppress("UNCHECKED_CAST")
-                val p = r[2] as List<Project>
-                @Suppress("UNCHECKED_CAST")
-                val all = r[3] as List<WorkSession>
-                val scores = scoresOf(t)
-                reminders.schedule(buildReminders(t, all, clock.instant()))
-                val previous = (_uiState.value as? UiState.Success)?.data
-                _uiState.value = UiState.Success(
+                coroutineScope {
+                    val t = async { tasks.getTasks().getOrThrow() }
+                    val s = async { subjects.getSubjects().getOrThrow() }
+                    val p = async { projects.getProjects().getOrThrow() }
+                    val all = async { sessions.getAllSessions().getOrThrow() }
+                    val loadedTasks = t.await()
+                    val loadedSessions = all.await()
+                    val loadedSubjects = s.await()
+                    val loadedProjects = p.await()
+                    val scores = scoresOf(loadedTasks)
+                    reminders.schedule(buildReminders(loadedTasks, loadedSessions, clock.instant()))
+                    val previous = (_uiState.value as? UiState.Success)?.data
                     TaskListContent(
-                        t, s, p, scores, suggestionsOf(t, all, scores),
+                        loadedTasks, loadedSubjects, loadedProjects, scores, suggestionsOf(loadedTasks, loadedSessions, scores),
                         previous?.filter ?: TaskFilter(), previous?.sort ?: TaskSort.SMART,
-                    ),
-                )
+                    )
+                }
+            }.onSuccess {
+                _uiState.value = UiState.Success(it)
             }.onFailure {
                 // Keep showing the current list on a background refresh failure.
                 if (_uiState.value !is UiState.Success) _uiState.value = UiState.Error(it.message.orEmpty())
