@@ -60,7 +60,11 @@ class CalendarViewModel @Inject constructor(
                 )
             }.fold(
                 onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Error(it.message.orEmpty()) },
+                // A failed refresh keeps the week on screen, but never passes it off as another week.
+                onFailure = { error ->
+                    (_uiState.value as? UiState.Success)?.takeIf { it.data.weekStart == start }
+                        ?: UiState.Error(error.message.orEmpty())
+                },
             )
         }
     }

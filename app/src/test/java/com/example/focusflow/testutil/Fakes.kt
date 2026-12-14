@@ -93,3 +93,9 @@ class FakeReminderScheduler : com.example.focusflow.domain.ReminderScheduler {
     override fun setEnabled(enabled: Boolean) { on = enabled }
     override fun schedule(reminders: List<com.example.focusflow.domain.Reminder>) { scheduled = reminders }
 }
+
+class FakeProfileRepository : com.example.focusflow.domain.repository.ProfileRepository {
+    override suspend fun getProfile() =
+        Result.success(com.example.focusflow.domain.model.UserProfile("ada@example.com", "Ada", 600))
+    override suspend fun updateProfile(displayName: String, weeklyGoalMinutes: Int) = Result.success(Unit)
+}

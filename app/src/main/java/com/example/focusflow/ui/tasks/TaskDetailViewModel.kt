@@ -69,7 +69,8 @@ class TaskDetailViewModel @Inject constructor(
                 )
             }.fold(
                 onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Error(it.message.orEmpty()) },
+                // A failed refresh keeps what is already on screen.
+                onFailure = { _uiState.value as? UiState.Success ?: UiState.Error(it.message.orEmpty()) },
             )
         }
     }
