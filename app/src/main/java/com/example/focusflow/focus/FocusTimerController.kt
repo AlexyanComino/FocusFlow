@@ -45,11 +45,10 @@ class FocusTimerController @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.default)
     private var ticker: Job? = null
 
-    // The focus phase being timed. It is mirrored in SharedPreferences until it is recorded, so a
-    // session cut off by the process dying is still credited on the next launch.
+    // The focus phase being timed is mirrored in SharedPreferences, so a session cut off by the
+    // process dying is still credited. Finished phases wait in a queue there until they are uploaded.
     private val prefs = context.getSharedPreferences("focus_pending", Context.MODE_PRIVATE)
     private var taskId: String? = null
-    private var workStartedAt: Instant? = null
     private var lastPersist = 0L
 
     private val _state = MutableStateFlow(FocusTimerState(FocusConfig(workMinutes = settings.focusMinutes.value)))
@@ -101,58 +100,67 @@ class FocusTimerController @Inject constructor(
         val s = _state.value
         if (s.active && s.phase == FocusPhase.WORK) {
             val minutes = (s.elapsed(now()) / 60_000).toInt()
-            if (minutes >= 1) upload = finishWork(minutes) else clearPending()
+            upload = finishWork(minutes)
         }
         _state.update { it.stop() }
         return upload
     }
 
-    /** Credits a focus phase that was interrupted by the process dying. Safe to call repeatedly. */
+    /**
+     * Credits a focus phase that was interrupted by the process dying, and retries the uploads that
+     * failed. Safe to call repeatedly.
+     */
     fun recoverInterrupted() {
-        if (_state.value.active || !prefs.contains(KEY_TASK)) return
-        val closed = prefs.getInt(KEY_MINUTES, -1)
-        val started = prefs.getLong(KEY_STARTED, 0)
-        val minutes = if (closed >= 0) closed else
-            interruptedMinutes(started, prefs.getLong(KEY_LAST_SEEN, started), prefs.getInt(KEY_CAP, 25))
-        persistClosed(minutes)
-        upload(prefs.getString(KEY_TASK, null)!!, Instant.ofEpochMilli(started), minutes)
+        if (!_state.value.active && prefs.contains(KEY_TASK)) {
+            val started = prefs.getLong(KEY_STARTED, 0)
+            // KEY_MINUTES: a finished phase left by a version that had no queue.
+            val closed = prefs.getInt(KEY_MINUTES, -1)
+            finishWork(
+                if (closed >= 0) closed
+                else interruptedMinutes(started, prefs.getLong(KEY_LAST_SEEN, started), prefs.getInt(KEY_CAP, 25)),
+            )
+        } else {
+            uploadQueued()
+        }
     }
 
     private fun beginWork(capMinutes: Int) {
-        val startedAt = wallClock.instant()
-        workStartedAt = startedAt
+        val startedAt = wallClock.millis()
         prefs.edit()
-            .putString(KEY_TASK, taskId).putLong(KEY_STARTED, startedAt.toEpochMilli())
-            .putLong(KEY_LAST_SEEN, startedAt.toEpochMilli()).putInt(KEY_CAP, capMinutes).remove(KEY_MINUTES)
+            .putString(KEY_TASK, taskId).putLong(KEY_STARTED, startedAt)
+            .putLong(KEY_LAST_SEEN, startedAt).putInt(KEY_CAP, capMinutes)
             .apply()
     }
 
+    /** Moves the running phase to the upload queue, or drops it if under a minute. */
+    @Synchronized
     private fun finishWork(minutes: Int): Job? {
-        val id = taskId
-        val startedAt = workStartedAt
-        if (id == null || startedAt == null) {
-            clearPending()
-            return null
-        }
-        workStartedAt = null
-        persistClosed(minutes)
-        return upload(id, startedAt, minutes)
+        val id = prefs.getString(KEY_TASK, null) ?: return null
+        val edit = prefs.edit()
+        if (minutes >= 1) edit.putStringSet(KEY_QUEUE, queued() + "$id|${prefs.getLong(KEY_STARTED, 0)}|$minutes")
+        listOf(KEY_TASK, KEY_STARTED, KEY_LAST_SEEN, KEY_CAP, KEY_MINUTES).forEach { edit.remove(it) }
+        edit.apply()
+        return uploadQueued()
     }
 
-    private fun persistClosed(minutes: Int) = prefs.edit().putInt(KEY_MINUTES, minutes).apply()
+    private fun queued(): Set<String> = prefs.getStringSet(KEY_QUEUE, emptySet()).orEmpty().toSet()
 
-    private fun clearPending() = prefs.edit().clear().apply()
+    @Synchronized
+    private fun dequeue(entry: String) = prefs.edit().putStringSet(KEY_QUEUE, queued() - entry).apply()
 
-    /** On failure the pending record stays in the preferences and is retried by [recoverInterrupted]. */
-    private fun upload(taskId: String, startedAt: Instant, minutes: Int): Job? {
-        if (minutes < 1) {
-            clearPending()
-            return null
-        }
+    /**
+     * Whatever fails stays queued. The database refuses a session for another account's task, so one
+     * waits until its owner is signed in again.
+     * shortcut: a session whose task was deleted is retried forever, drop it if the queue ever grows.
+     */
+    private fun uploadQueued(): Job? {
+        val entries = queued()
+        if (entries.isEmpty()) return null
         return scope.launch {
-            sessions.recordCompletedSession(taskId, startedAt, minutes).onSuccess {
-                // Only clear if no newer phase has started meanwhile.
-                if (prefs.getLong(KEY_STARTED, 0) == startedAt.toEpochMilli()) clearPending()
+            entries.forEach { entry ->
+                val (id, startedAt, minutes) = entry.split('|')
+                sessions.recordCompletedSession(id, Instant.ofEpochMilli(startedAt.toLong()), minutes.toInt())
+                    .onSuccess { dequeue(entry) }
             }
         }
     }
@@ -195,5 +203,6 @@ class FocusTimerController @Inject constructor(
         const val KEY_LAST_SEEN = "lastSeen"
         const val KEY_CAP = "capMinutes"
         const val KEY_MINUTES = "minutes"
+        const val KEY_QUEUE = "queue"
     }
 }

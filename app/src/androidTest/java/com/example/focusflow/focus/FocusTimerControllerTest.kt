@@ -102,6 +102,22 @@ class FocusTimerControllerTest {
     }
 
     @Test
+    fun aLaterSessionDoesNotOverwriteOneStillWaiting() {
+        val timer = controller()
+        online = false
+        timer.start("a")
+        pass(10)
+        timer.stop()
+        timer.start("b")
+        pass(5)
+        timer.stop()
+
+        online = true
+        controller().recoverInterrupted()
+        assertEquals(listOf("a" to 10, "b" to 5), recorded().sortedBy { it.first })
+    }
+
+    @Test
     fun aSessionCutOffByProcessDeathIsCredited() {
         controller().start("a")
         pass(10)
