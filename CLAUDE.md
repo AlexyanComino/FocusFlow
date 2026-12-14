@@ -37,7 +37,7 @@ Rules that span files:
 - Inject `DispatcherProvider` instead of using `Dispatchers.*`, and `Clock` instead of reading the system time, so tests can control both.
 - `FocusFlowApp` gates on auth status, then onboarding, before the `NavHost` exists. Routes are `@Serializable` types in `ui/navigation/Routes.kt`; bottom tabs are `TopLevelDestination`.
 - `FocusTimerController` is a singleton shared by the Focus screen and `FocusTimerService`. It mirrors the running work phase to SharedPreferences so a session survives process death and is uploaded later.
-- Reminders are inexact alarms rebuilt each time the task list loads (`TaskListViewModel.load`); they do not survive a reboot.
+- Reminders are inexact alarms rebuilt each time the task list loads (`TaskListViewModel.load`) and after a task or session changes (`ReminderScheduler.refresh`); they do not survive a reboot.
 - User-facing text goes in `res/values/strings.xml`; versions go in `gradle/libs.versions.toml`.
 
 ## Tests
