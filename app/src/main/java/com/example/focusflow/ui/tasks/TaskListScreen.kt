@@ -3,7 +3,6 @@ package com.example.focusflow.ui.tasks
 import androidx.compose.ui.res.pluralStringResource
 import java.time.temporal.ChronoUnit
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -45,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -80,6 +81,7 @@ import com.example.focusflow.ui.components.formatDate
 import com.example.focusflow.ui.components.formatTime
 import com.example.focusflow.ui.components.toLocalDate
 import com.example.focusflow.ui.subjects.parseColor
+import com.example.focusflow.ui.theme.glass
 import java.time.Instant
 import java.time.LocalDate
 
@@ -106,9 +108,11 @@ fun TaskListScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_today)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 actions = {
                     TextButton(onClick = onOpenSubjects) { Text(stringResource(R.string.subjects_title)) }
                     TextButton(onClick = onOpenProjects) { Text(stringResource(R.string.projects_title)) }
@@ -188,10 +192,10 @@ private fun FirstRunGuide(hasSubject: Boolean, onOpenSubjects: () -> Unit, onNew
 @Composable
 private fun SuggestionCard(suggestion: TaskSuggestion, onAccept: () -> Unit, onDismiss: () -> Unit) {
     Card(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.suggestion_title, suggestion.task.title), style = MaterialTheme.typography.titleSmall)

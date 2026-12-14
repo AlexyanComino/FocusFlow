@@ -28,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +52,7 @@ import com.example.focusflow.domain.FocusPhase
 import com.example.focusflow.ui.components.DropdownField
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.theme.Spacing
+import com.example.focusflow.ui.theme.glass
 
 @Composable
 fun FocusScreen(
@@ -152,7 +152,7 @@ private fun TimerRing(remaining: Long, totalMs: Long) {
     val track = MaterialTheme.colorScheme.outlineVariant
     val colors = MaterialTheme.colorScheme
 
-    Box(Modifier.size(288.dp).padding(Spacing.md), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(288.dp).padding(Spacing.md).glass(CircleShape), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
             val inset = stroke.width / 2
@@ -249,41 +249,41 @@ private fun Controls(
 
 @Composable
 private fun ConfigFields(config: FocusConfig, onChange: (FocusConfig) -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .glass(MaterialTheme.shapes.large)
+            .padding(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(R.string.focus_settings), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.focus_settings), style = MaterialTheme.typography.titleMedium)
 
-            @Composable
-            fun field(label: Int, value: Int, max: Int, update: (Int) -> FocusConfig) {
-                // The typed text is kept apart so the field can be emptied before typing a new number.
-                var text by rememberSaveable(value) { mutableStateOf(value.toString()) }
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { v ->
-                        val n = v.toIntOrNull()
-                        if (v.isEmpty()) {
-                            text = v
-                        } else if (v.all(Char::isDigit) && n != null && n in 1..max) {
-                            text = v
-                            onChange(update(n))
-                        }
-                    },
-                    isError = text.isEmpty(),
-                    label = { Text(stringResource(label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            field(R.string.focus_work_minutes, config.workMinutes, 180) { config.copy(workMinutes = it) }
-            field(R.string.focus_break_minutes, config.breakMinutes, 60) { config.copy(breakMinutes = it) }
-            field(R.string.focus_long_break_minutes, config.longBreakMinutes, 120) { config.copy(longBreakMinutes = it) }
-            field(R.string.focus_cycles_before_long, config.cyclesBeforeLongBreak, 12) { config.copy(cyclesBeforeLongBreak = it) }
+        @Composable
+        fun field(label: Int, value: Int, max: Int, update: (Int) -> FocusConfig) {
+            // The typed text is kept apart so the field can be emptied before typing a new number.
+            var text by rememberSaveable(value) { mutableStateOf(value.toString()) }
+            OutlinedTextField(
+                value = text,
+                onValueChange = { v ->
+                    val n = v.toIntOrNull()
+                    if (v.isEmpty()) {
+                        text = v
+                    } else if (v.all(Char::isDigit) && n != null && n in 1..max) {
+                        text = v
+                        onChange(update(n))
+                    }
+                },
+                isError = text.isEmpty(),
+                label = { Text(stringResource(label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
+
+        field(R.string.focus_work_minutes, config.workMinutes, 180) { config.copy(workMinutes = it) }
+        field(R.string.focus_break_minutes, config.breakMinutes, 60) { config.copy(breakMinutes = it) }
+        field(R.string.focus_long_break_minutes, config.longBreakMinutes, 120) { config.copy(longBreakMinutes = it) }
+        field(R.string.focus_cycles_before_long, config.cyclesBeforeLongBreak, 12) { config.copy(cyclesBeforeLongBreak = it) }
     }
 }

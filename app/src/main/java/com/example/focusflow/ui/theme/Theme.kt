@@ -13,12 +13,12 @@ import androidx.compose.ui.platform.LocalContext
 
 // Tonal elevation ladder: background (lowest) -> raised -> card -> menu -> overlay.
 private val DarkScheme = darkColorScheme(
-    primary = Violet, onPrimary = Color.White,
-    primaryContainer = VioletDeep, onPrimaryContainer = VioletBright,
-    secondary = Cyan, onSecondary = Color(0xFF04222A),
-    secondaryContainer = CyanDeep, onSecondaryContainer = CyanSoft,
-    tertiary = VioletBright, onTertiary = Canvas,
-    tertiaryContainer = VioletDeep, onTertiaryContainer = VioletBright,
+    primary = White, onPrimary = Canvas,
+    primaryContainer = GreyDeep, onPrimaryContainer = SoftWhite,
+    secondary = Grey, onSecondary = Canvas,
+    secondaryContainer = GreyDeep2, onSecondaryContainer = GreySoft,
+    tertiary = Grey, onTertiary = Canvas,
+    tertiaryContainer = GreyDeep2, onTertiaryContainer = GreySoft,
     background = Canvas, onBackground = Fog,
     surface = Canvas, onSurface = Fog,
     surfaceVariant = CanvasRaised, onSurfaceVariant = FogSecondary,
@@ -33,12 +33,12 @@ private val DarkScheme = darkColorScheme(
 )
 
 private val LightScheme = lightColorScheme(
-    primary = VioletLight, onPrimary = Color.White,
-    primaryContainer = VioletLightContainer, onPrimaryContainer = Color(0xFF2A0A66),
-    secondary = CyanLight, onSecondary = Color.White,
-    secondaryContainer = CyanLightContainer, onSecondaryContainer = Color(0xFF063C4A),
-    tertiary = Violet, onTertiary = Color.White,
-    tertiaryContainer = VioletLightContainer, onTertiaryContainer = Color(0xFF2A0A66),
+    primary = Black, onPrimary = Color.White,
+    primaryContainer = GreyLightContainer, onPrimaryContainer = Ink,
+    secondary = GreyLight, onSecondary = Color.White,
+    secondaryContainer = GreyLightContainer2, onSecondaryContainer = Ink,
+    tertiary = GreyLight, onTertiary = Color.White,
+    tertiaryContainer = GreyLightContainer2, onTertiaryContainer = Ink,
     background = Paper, onBackground = Ink,
     surface = Paper, onSurface = Ink,
     surfaceVariant = PaperRaised, onSurfaceVariant = InkSecondary,

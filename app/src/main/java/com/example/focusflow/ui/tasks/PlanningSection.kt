@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -75,6 +77,7 @@ fun PlanningSection(
         val start = s.plannedStart ?: return@forEach
         val warn = task.endsAfterDeadline(PlannedBlock(start, s.plannedMinutes ?: 0))
         ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             headlineContent = { Text("${formatDate(start)} ${formatTime(start)} · ${formatDuration(s.plannedMinutes ?: 0)}") },
             supportingContent = if (warn) {
                 { Text(stringResource(R.string.planning_after_deadline), color = MaterialTheme.colorScheme.error) }

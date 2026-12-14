@@ -13,13 +13,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,9 +43,11 @@ fun ProjectDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text((state as? com.example.focusflow.core.UiState.Success)?.data?.project?.name.orEmpty()) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -76,6 +81,7 @@ fun ProjectDetailScreen(
                     LazyColumn {
                         items(detail.tasks, key = { it.id }) { task ->
                             ListItem(
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                 headlineContent = { Text(task.title) },
                                 supportingContent = task.dueAt?.let { { Text(formatDate(it)) } },
                                 trailingContent = { if (task.status == TaskStatus.DONE) Text("✓") },

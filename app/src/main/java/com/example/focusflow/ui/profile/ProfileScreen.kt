@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +80,7 @@ import com.example.focusflow.data.labelRes
 import com.example.focusflow.ui.components.UiStateContent
 import com.example.focusflow.ui.tasks.formatDuration
 import com.example.focusflow.ui.theme.FocusFlowTheme
+import com.example.focusflow.ui.theme.glass
 
 @Composable
 fun ProfileScreen(
@@ -316,10 +318,9 @@ private fun ProfileStatsCard(
     completedTasks: Int,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
+        modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(16.dp),
     ) {
         Row(
@@ -390,9 +391,9 @@ private fun ProfileSettingsSection(
         )
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = Color.Transparent,
         ) {
             Column {
                 SettingsSwitchRow(
