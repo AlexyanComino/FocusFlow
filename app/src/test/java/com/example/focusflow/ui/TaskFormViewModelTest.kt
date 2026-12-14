@@ -10,6 +10,7 @@ import com.example.focusflow.domain.model.Priority
 import com.example.focusflow.domain.model.TaskInput
 import com.example.focusflow.domain.model.TaskType
 import com.example.focusflow.testutil.FakeProjectRepository
+import com.example.focusflow.testutil.FakeReminderScheduler
 import com.example.focusflow.testutil.FakeSubjectRepository
 import com.example.focusflow.testutil.FakeTaskRepository
 import com.example.focusflow.testutil.FakeWorkSessionRepository
@@ -40,7 +41,7 @@ class TaskFormViewModelTest {
 
     private fun vm(taskId: String?, repo: FakeTaskRepository) = TaskFormViewModel(
         SavedStateHandle(if (taskId == null) emptyMap() else mapOf("taskId" to taskId)),
-        repo, FakeSubjectRepository(), FakeProjectRepository(), sessions,
+        repo, FakeSubjectRepository(), FakeProjectRepository(), sessions, FakeReminderScheduler(),
     )
 
     @Test

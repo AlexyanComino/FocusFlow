@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.EstimateAccuracy
+import com.example.focusflow.domain.ReminderScheduler
 import com.example.focusflow.domain.estimateAccuracy
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
@@ -38,7 +39,10 @@ class TaskFormViewModel @Inject constructor(
     private val subjects: SubjectRepository,
     private val projects: ProjectRepository,
     private val sessions: WorkSessionRepository,
+    private val reminders: ReminderScheduler,
 ) : ViewModel() {
+
+    val remindersEnabled: Boolean get() = reminders.enabled
 
     private val taskId = savedStateHandle.get<String>("taskId") // TaskFormRoute.taskId; toRoute() needs Android Bundle in tests
 
