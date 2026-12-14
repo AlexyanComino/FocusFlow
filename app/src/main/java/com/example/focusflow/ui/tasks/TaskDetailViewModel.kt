@@ -4,9 +4,10 @@ import com.example.focusflow.domain.model.TaskStatus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.PlannedBlock
+import com.example.focusflow.domain.ReminderScheduler
+import com.example.focusflow.domain.refresh
 import com.example.focusflow.domain.model.Project
 import com.example.focusflow.domain.model.Subject
 import com.example.focusflow.domain.model.Task
@@ -15,8 +16,8 @@ import com.example.focusflow.domain.repository.ProjectRepository
 import com.example.focusflow.domain.repository.SubjectRepository
 import com.example.focusflow.domain.repository.TaskRepository
 import com.example.focusflow.domain.repository.WorkSessionRepository
-import com.example.focusflow.ui.navigation.TaskDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,9 +40,11 @@ class TaskDetailViewModel @Inject constructor(
     private val subjects: SubjectRepository,
     private val projects: ProjectRepository,
     private val sessions: WorkSessionRepository,
+    private val reminders: ReminderScheduler,
+    private val clock: Clock,
 ) : ViewModel() {
 
-    private val taskId = savedStateHandle.toRoute<TaskDetailRoute>().taskId
+    private val taskId: String = checkNotNull(savedStateHandle["taskId"]) // TaskDetailRoute.taskId; toRoute() needs Android Bundle in tests
 
     private val _uiState = MutableStateFlow<UiState<TaskDetail>>(UiState.Loading)
     val uiState: StateFlow<UiState<TaskDetail>> = _uiState.asStateFlow()
@@ -81,14 +84,22 @@ class TaskDetailViewModel @Inject constructor(
 
     private fun write(call: suspend () -> Result<Unit>) {
         viewModelScope.launch {
-            call().onSuccess { load() }.onFailure { _messages.send(it.message.orEmpty()) }
+            call()
+                .onSuccess {
+                    load()
+                    reminders.refresh(tasks, sessions, clock.instant())
+                }
+                .onFailure { _messages.send(it.message.orEmpty()) }
         }
     }
 
     fun delete(onSuccess: () -> Unit) {
         viewModelScope.launch {
             tasks.deleteTask(taskId)
-                .onSuccess { onSuccess() }
+                .onSuccess {
+                    reminders.refresh(tasks, sessions, clock.instant()) // before leaving ends this scope
+                    onSuccess()
+                }
                 .onFailure { _messages.send(it.message.orEmpty()) }
         }
     }

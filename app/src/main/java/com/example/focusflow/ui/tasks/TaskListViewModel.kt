@@ -6,6 +6,7 @@ import com.example.focusflow.core.UiState
 import com.example.focusflow.domain.PlanSuggester
 import com.example.focusflow.domain.ReminderScheduler
 import com.example.focusflow.domain.buildReminders
+import com.example.focusflow.domain.refresh
 import com.example.focusflow.domain.PriorityCalculator
 import com.example.focusflow.domain.PriorityScore
 import com.example.focusflow.domain.TaskFilter
@@ -131,10 +132,12 @@ class TaskListViewModel @Inject constructor(
         val status = if (done) TaskStatus.DONE else TaskStatus.TODO
         updateContent { c -> c.copy(tasks = c.tasks.map { if (it.id == task.id) it.copy(status = status) else it }) }
         viewModelScope.launch {
-            tasks.setTaskStatus(task.id, status).onFailure { error ->
-                updateContent { c -> c.copy(tasks = c.tasks.map { if (it.id == task.id) task else it }) }
-                _messages.send(error.message.orEmpty())
-            }
+            tasks.setTaskStatus(task.id, status)
+                .onSuccess { reminders.refresh(tasks, sessions, clock.instant()) }
+                .onFailure { error ->
+                    updateContent { c -> c.copy(tasks = c.tasks.map { if (it.id == task.id) task else it }) }
+                    _messages.send(error.message.orEmpty())
+                }
         }
     }
 

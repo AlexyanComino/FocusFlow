@@ -4,6 +4,8 @@ import com.example.focusflow.domain.model.SessionStatus
 import com.example.focusflow.domain.model.Task
 import com.example.focusflow.domain.model.TaskStatus
 import com.example.focusflow.domain.model.WorkSession
+import com.example.focusflow.domain.repository.TaskRepository
+import com.example.focusflow.domain.repository.WorkSessionRepository
 import java.time.Duration
 import java.time.Instant
 
@@ -37,4 +39,11 @@ interface ReminderScheduler {
     val enabled: Boolean
     fun setEnabled(enabled: Boolean)
     fun schedule(reminders: List<Reminder>)
+}
+
+/** Schedules again from the current data. Changes nothing if it cannot be read. */
+suspend fun ReminderScheduler.refresh(tasks: TaskRepository, sessions: WorkSessionRepository, now: Instant) {
+    val allTasks = tasks.getTasks().getOrNull() ?: return
+    val allSessions = sessions.getAllSessions().getOrNull() ?: return
+    schedule(buildReminders(allTasks, allSessions, now))
 }

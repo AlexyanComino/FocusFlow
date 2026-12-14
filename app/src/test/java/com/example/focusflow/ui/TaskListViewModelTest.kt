@@ -14,6 +14,7 @@ import com.example.focusflow.testutil.MainDispatcherRule
 import com.example.focusflow.testutil.task
 import com.example.focusflow.ui.tasks.TaskListViewModel
 import java.time.Clock
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -45,6 +46,16 @@ class TaskListViewModelTest {
         val vm = TaskListViewModel(FakeTaskRepository(listOf(a)), FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC(), FakeReminderScheduler())
         vm.setDone(a, true)
         assertEquals(TaskStatus.DONE, content(vm).tasks.single().status)
+    }
+
+    @Test
+    fun completingATaskCancelsItsReminder() {
+        val a = task("a").copy(dueAt = Instant.now().plusSeconds(86_400))
+        val reminders = FakeReminderScheduler()
+        val vm = TaskListViewModel(FakeTaskRepository(listOf(a)), FakeSubjectRepository(), FakeProjectRepository(), calc, FakeWorkSessionRepository(), Clock.systemUTC(), reminders)
+        assertEquals(1, reminders.scheduled.size)
+        vm.setDone(a, true)
+        assertEquals(0, reminders.scheduled.size)
     }
 
     @Test

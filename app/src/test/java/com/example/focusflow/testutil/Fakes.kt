@@ -48,7 +48,8 @@ class FakeTaskRepository(initial: List<Task> = emptyList()) : TaskRepository {
     override suspend fun createTask(input: TaskInput) = respond { lastInput = input }
     override suspend fun updateTask(id: String, input: TaskInput) = respond { lastInput = input }
     override suspend fun deleteTask(id: String) = respond { tasks.removeAll { it.id == id }; Unit }
-    override suspend fun setTaskStatus(id: String, status: TaskStatus) = respond { Unit }
+    override suspend fun setTaskStatus(id: String, status: TaskStatus) =
+        respond { tasks.replaceAll { if (it.id == id) it.copy(status = status) else it } }
 }
 
 class FakeSubjectRepository(val subjects: List<Subject> = emptyList()) : SubjectRepository {
