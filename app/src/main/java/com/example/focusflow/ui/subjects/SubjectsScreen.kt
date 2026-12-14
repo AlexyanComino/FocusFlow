@@ -93,7 +93,11 @@ fun SubjectsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { editing = Subject("", "", SubjectColors.first()) }) {
+            FloatingActionButton(
+                onClick = { editing = Subject("", "", SubjectColors.first()) },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.subjects_add))
             }
         },

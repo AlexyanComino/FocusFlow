@@ -86,7 +86,11 @@ fun ProjectsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { editing = Project("", "", null, null) }) {
+            FloatingActionButton(
+                onClick = { editing = Project("", "", null, null) },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.projects_add))
             }
         },
