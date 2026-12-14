@@ -2,7 +2,9 @@ package com.example.focusflow.di
 
 import com.example.focusflow.core.DefaultDispatcherProvider
 import com.example.focusflow.core.DispatcherProvider
+import android.os.SystemClock
 import com.example.focusflow.domain.ReminderScheduler
+import com.example.focusflow.focus.ElapsedClock
 import com.example.focusflow.reminders.AlarmReminderScheduler
 import dagger.Binds
 import dagger.Module
@@ -28,5 +30,9 @@ abstract class AppModule {
         @Provides
         @Singleton
         fun provideClock(): Clock = Clock.systemDefaultZone()
+
+        @Provides
+        @Singleton
+        fun provideElapsedClock() = ElapsedClock(SystemClock::elapsedRealtime)
     }
 }

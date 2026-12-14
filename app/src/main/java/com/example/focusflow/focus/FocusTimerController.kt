@@ -1,7 +1,6 @@
 package com.example.focusflow.focus
 
 import android.content.Context
-import android.os.SystemClock
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.data.SettingsStore
 import com.example.focusflow.domain.FocusConfig
@@ -27,6 +26,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Milliseconds since boot, including sleep. A clock that the wall time cannot move. */
+fun interface ElapsedClock {
+    fun millis(): Long
+}
+
 /** The timer and its ticking loop, shared by the Focus screen and [FocusTimerService]. */
 @Singleton
 class FocusTimerController @Inject constructor(
@@ -34,6 +38,7 @@ class FocusTimerController @Inject constructor(
     private val sessions: WorkSessionRepository,
     private val wallClock: Clock,
     private val settings: SettingsStore,
+    private val elapsed: ElapsedClock,
     @ApplicationContext context: Context,
 ) {
 
@@ -54,7 +59,7 @@ class FocusTimerController @Inject constructor(
     private val _phaseEnded = MutableSharedFlow<FocusPhase>(extraBufferCapacity = 4)
     val phaseEnded: SharedFlow<FocusPhase> = _phaseEnded.asSharedFlow()
 
-    fun now(): Long = SystemClock.elapsedRealtime()
+    fun now(): Long = elapsed.millis()
 
     /** Changes every tick; combine with [state] to display the remaining time. */
     private val _now = MutableStateFlow(now())
