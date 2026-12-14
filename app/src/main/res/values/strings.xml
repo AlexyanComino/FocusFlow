@@ -62,6 +62,9 @@
     <string name="auth_error_password">Password must be at least 6 characters.</string>
     <string name="auth_error_confirm_password">Passwords do not match.</string>
     <string name="auth_error_name">Please enter your full name.</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_reset_sent">If an account exists for this address, a reset link is on its way.</string>
+    <string name="auth_new_password_title">Choose a new password</string>
     <string name="auth_google_signin">Continue with Google</string>
     <string name="auth_or">or</string>
 

@@ -148,7 +148,22 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun sendPasswordReset(email: String): Result<Unit> = withContext(dispatchers.io) {
+        runCatchingApp {
+            if (isPlaceholderConfig) throw AppError.Validation("Resetting the password requires a Supabase backend.")
+            auth.resetPasswordForEmail(email)
+        }
+    }
+
+    private val _passwordRecovery = MutableStateFlow(false)
+    override val passwordRecovery: StateFlow<Boolean> = _passwordRecovery.asStateFlow()
+
+    override fun setPasswordRecovery(active: Boolean) {
+        _passwordRecovery.value = active
+    }
+
     override suspend fun signOut(): Result<Unit> {
+        _passwordRecovery.value = false
         return withContext(dispatchers.io) {
             if (isPlaceholderConfig) {
                 _authStatus.value = AuthStatus.Unauthenticated

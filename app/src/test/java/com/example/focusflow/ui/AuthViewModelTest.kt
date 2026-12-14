@@ -95,4 +95,60 @@ class AuthViewModelTest {
         assertEquals(AppError.Network().message, vm.uiState.value.errorMessage)
         assertFalse(vm.uiState.value.isLoading)
     }
+
+    @Test
+    fun resetNeedsAValidEmail() {
+        vm.resetPassword()
+        assertEquals(R.string.auth_error_email, vm.uiState.value.errorRes)
+        assertNull(repo.resetEmail)
+    }
+
+    @Test
+    fun resetSendsTheLinkAndSaysSo() {
+        vm.onEmailChange("ada@example.com")
+        vm.resetPassword()
+        assertEquals("ada@example.com", repo.resetEmail)
+        assertEquals(R.string.auth_reset_sent, vm.uiState.value.infoRes)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
+    fun resetFailureShowsMessage() {
+        repo.result = Result.failure(AppError.Network())
+        vm.onEmailChange("ada@example.com")
+        vm.resetPassword()
+        assertEquals(AppError.Network().message, vm.uiState.value.errorMessage)
+        assertNull(vm.uiState.value.infoRes)
+    }
+
+    @Test
+    fun newPasswordMustBeLongEnoughAndTypedTwice() {
+        vm.onPasswordChange("abc")
+        vm.saveNewPassword()
+        assertEquals(R.string.auth_error_password, vm.uiState.value.errorRes)
+        vm.onPasswordChange("secret1")
+        vm.onConfirmPasswordChange("secret2")
+        vm.saveNewPassword()
+        assertEquals(R.string.auth_error_confirm_password, vm.uiState.value.errorRes)
+        assertNull(repo.newPassword)
+    }
+
+    @Test
+    fun savingTheNewPasswordEndsTheRecovery() {
+        repo.setPasswordRecovery(true)
+        vm.onPasswordChange("secret1")
+        vm.onConfirmPasswordChange("secret1")
+        vm.saveNewPassword()
+        assertEquals("secret1", repo.newPassword)
+        assertFalse(repo.passwordRecovery.value)
+        assertEquals("", vm.uiState.value.password)
+    }
+
+    @Test
+    fun cancellingTheRecoverySignsOut() {
+        repo.setPasswordRecovery(true)
+        vm.cancelRecovery()
+        assertTrue(repo.signedOut)
+        assertFalse(repo.passwordRecovery.value)
+    }
 }

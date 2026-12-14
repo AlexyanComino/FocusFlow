@@ -30,8 +30,14 @@ class FakeAuthRepository(var result: Result<Unit> = Result.success(Unit)) : Auth
     override suspend fun signIn(email: String, password: String) = result.also { lastSignIn = email to password }
     override suspend fun signUp(email: String, password: String, name: String) = result
     override suspend fun signInWithGoogle() = result
-    override suspend fun changePassword(newPassword: String) = result
-    override suspend fun signOut() = Result.success(Unit)
+    var newPassword: String? = null
+    override suspend fun changePassword(newPassword: String) = result.onSuccess { this.newPassword = newPassword }
+    var resetEmail: String? = null
+    override suspend fun sendPasswordReset(email: String) = result.onSuccess { resetEmail = email }
+    override val passwordRecovery = MutableStateFlow(false)
+    override fun setPasswordRecovery(active: Boolean) { passwordRecovery.value = active }
+    var signedOut = false
+    override suspend fun signOut() = Result.success(Unit).also { signedOut = true }
 }
 
 class FakeTaskRepository(initial: List<Task> = emptyList()) : TaskRepository {

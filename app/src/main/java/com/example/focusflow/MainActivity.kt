@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.example.focusflow.data.Appearance
 import com.example.focusflow.data.SettingsStore
+import com.example.focusflow.data.auth.AuthRepository
 import com.example.focusflow.ui.navigation.FocusFlowApp
 import com.example.focusflow.ui.theme.FocusFlowTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -27,10 +28,12 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var supabase: SupabaseClient
+    @Inject lateinit var auth: AuthRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        handleAuthDeeplink(intent)
+        // A recreated activity still holds the same intent: its link has already been used.
+        if (savedInstanceState == null) handleAuthDeeplink(intent)
         setContent {
             val appearance by settings.appearance.collectAsState()
             val dark = when (appearance) {
@@ -60,6 +63,11 @@ class MainActivity : ComponentActivity() {
     private fun handleAuthDeeplink(intent: Intent?) {
         // Import a session from a confirmation / OTP deep link (focusflow://auth/...).
         // No-op when the activity was opened normally (intent.data is null).
-        intent?.let { supabase.handleDeeplinks(it) }
+        intent?.let {
+            supabase.handleDeeplinks(it, onSessionSuccess = { session ->
+                // Called before the session is imported, so the app opens straight on the new password.
+                if (session.type == "recovery") auth.setPasswordRecovery(true)
+            })
+        }
     }
 }

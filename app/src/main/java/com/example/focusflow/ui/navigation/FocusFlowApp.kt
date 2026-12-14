@@ -37,6 +37,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.focusflow.data.auth.AuthStatus
 import com.example.focusflow.ui.auth.AuthScreen
+import com.example.focusflow.ui.auth.NewPasswordScreen
 import com.example.focusflow.ui.calendar.CalendarScreen
 import com.example.focusflow.focus.FocusScreen
 import com.example.focusflow.ui.onboarding.OnboardingScreen
@@ -57,6 +58,7 @@ fun FocusFlowApp(
 ) {
     val authStatus by viewModel.authStatus.collectAsStateWithLifecycle()
     val onboardingDone by viewModel.onboardingDone.collectAsStateWithLifecycle()
+    val passwordRecovery by viewModel.passwordRecovery.collectAsStateWithLifecycle()
     // A new back stack after each sign-out, so the next account never sees screens of the previous one.
     var signOuts by rememberSaveable { mutableIntStateOf(0) }
     val navController = key(signOuts) { rememberNavController() }
@@ -83,7 +85,9 @@ fun FocusFlowApp(
             AuthScreen()
         }
 
-        is AuthStatus.Authenticated -> if (!onboardingDone) {
+        is AuthStatus.Authenticated -> if (passwordRecovery) {
+            NewPasswordScreen()
+        } else if (!onboardingDone) {
             OnboardingScreen(onFinish = viewModel::finishOnboarding)
         } else {
             val backStackEntry by navController.currentBackStackEntryAsState()

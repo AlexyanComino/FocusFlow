@@ -74,6 +74,7 @@ fun AuthScreen(
             onToggleConfirmPasswordVisibility = { viewModel.toggleConfirmPasswordVisibility() },
             onToggleAuthMode = { viewModel.toggleAuthMode() },
             onSubmit = { viewModel.submit(onAuthSuccess) },
+            onForgotPassword = { viewModel.resetPassword() },
             onGoogleSignIn = { viewModel.signInWithGoogle() },
         )
     }
@@ -90,6 +91,7 @@ private fun AuthContent(
     onToggleConfirmPasswordVisibility: () -> Unit,
     onToggleAuthMode: () -> Unit,
     onSubmit: () -> Unit,
+    onForgotPassword: () -> Unit,
     onGoogleSignIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -146,6 +148,15 @@ private fun AuthContent(
                 text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+        }
+
+        uiState.infoRes?.let {
+            Text(
+                text = stringResource(it),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 16.dp),
             )
         }
@@ -213,6 +224,12 @@ private fun AuthContent(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+        }
+
+        if (!uiState.isSignUpMode) {
+            TextButton(onClick = onForgotPassword, enabled = !uiState.isLoading, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.auth_forgot_password))
             }
         }
 
@@ -301,6 +318,7 @@ private fun AuthScreenPreview() {
             onToggleConfirmPasswordVisibility = {},
             onToggleAuthMode = {},
             onSubmit = {},
+            onForgotPassword = {},
             onGoogleSignIn = {},
         )
     }

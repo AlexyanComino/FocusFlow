@@ -29,6 +29,8 @@ data class AuthUiState(
     @StringRes val errorRes: Int? = null,
     /** Why the server refused. */
     val errorMessage: String? = null,
+    /** Good news to show, such as that an email is on its way. */
+    @StringRes val infoRes: Int? = null,
 )
 
 @HiltViewModel
@@ -43,27 +45,27 @@ class AuthViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isSignUpMode = !it.isSignUpMode,
-                errorMessage = null, errorRes = null,
+                errorMessage = null, errorRes = null, infoRes = null,
             )
         }
     }
 
     fun onNameChange(name: String) {
         if (name.length <= 100) {
-            _uiState.update { it.copy(name = name, errorMessage = null, errorRes = null) }
+            _uiState.update { it.copy(name = name, errorMessage = null, errorRes = null, infoRes = null) }
         }
     }
 
     fun onEmailChange(email: String) {
-        _uiState.update { it.copy(email = email, errorMessage = null, errorRes = null) }
+        _uiState.update { it.copy(email = email, errorMessage = null, errorRes = null, infoRes = null) }
     }
 
     fun onPasswordChange(password: String) {
-        _uiState.update { it.copy(password = password, errorMessage = null, errorRes = null) }
+        _uiState.update { it.copy(password = password, errorMessage = null, errorRes = null, infoRes = null) }
     }
 
     fun onConfirmPasswordChange(confirmPassword: String) {
-        _uiState.update { it.copy(confirmPassword = confirmPassword, errorMessage = null, errorRes = null) }
+        _uiState.update { it.copy(confirmPassword = confirmPassword, errorMessage = null, errorRes = null, infoRes = null) }
     }
 
     fun togglePasswordVisibility() {
@@ -72,6 +74,55 @@ class AuthViewModel @Inject constructor(
 
     fun toggleConfirmPasswordVisibility() {
         _uiState.update { it.copy(isConfirmPasswordVisible = !it.isConfirmPasswordVisible) }
+    }
+
+    fun resetPassword() {
+        val email = _uiState.value.email
+        if (_uiState.value.isLoading) return
+        if (!EMAIL_REGEX.matches(email)) {
+            _uiState.update { it.copy(errorRes = R.string.auth_error_email, infoRes = null) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null, infoRes = null) }
+            authRepository.sendPasswordReset(email).fold(
+                onSuccess = { _uiState.update { it.copy(isLoading = false, infoRes = R.string.auth_reset_sent) } },
+                onFailure = { error -> _uiState.update { it.copy(isLoading = false, errorMessage = error.message) } },
+            )
+        }
+    }
+
+    /** The second half of a password reset: the link has signed the user in. */
+    fun saveNewPassword() {
+        val state = _uiState.value
+        if (state.isLoading) return
+        val problem = when {
+            state.password.length < 6 -> R.string.auth_error_password
+            state.password != state.confirmPassword -> R.string.auth_error_confirm_password
+            else -> null
+        }
+        if (problem != null) {
+            _uiState.update { it.copy(errorRes = problem) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null) }
+            authRepository.changePassword(state.password).fold(
+                onSuccess = {
+                    _uiState.value = AuthUiState()
+                    authRepository.setPasswordRecovery(false)
+                },
+                onFailure = { error -> _uiState.update { it.copy(isLoading = false, errorMessage = error.message) } },
+            )
+        }
+    }
+
+    fun cancelRecovery() {
+        _uiState.value = AuthUiState()
+        viewModelScope.launch {
+            authRepository.signOut()
+            authRepository.setPasswordRecovery(false)
+        }
     }
 
     fun submit(onSuccess: () -> Unit) {
@@ -99,7 +150,7 @@ class AuthViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null, infoRes = null) }
 
             val result = if (state.isSignUpMode) {
                 authRepository.signUp(state.email, state.password, state.name)
@@ -128,7 +179,7 @@ class AuthViewModel @Inject constructor(
     fun signInWithGoogle() {
         if (_uiState.value.isLoading) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, errorRes = null, infoRes = null) }
 
             authRepository.signInWithGoogle().fold(
                 onSuccess = {

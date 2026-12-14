@@ -58,6 +58,12 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
         return Result.success(Unit)
     }
 
+    override suspend fun sendPasswordReset(email: String) = Result.success(Unit)
+
+    private val _recovery = MutableStateFlow(false)
+    override val passwordRecovery: StateFlow<Boolean> = _recovery.asStateFlow()
+    override fun setPasswordRecovery(active: Boolean) { _recovery.value = active }
+
     override suspend fun signOut(): Result<Unit> {
         _status.value = AuthStatus.Unauthenticated
         return Result.success(Unit)

@@ -24,6 +24,8 @@ class MainViewModel @Inject constructor(
             initialValue = AuthStatus.Loading,
         )
 
+    val passwordRecovery: StateFlow<Boolean> = authRepository.passwordRecovery
+
     val onboardingDone: StateFlow<Boolean> = onboarding.done
 
     fun finishOnboarding() = onboarding.markDone()
