@@ -3,6 +3,7 @@ package com.example.focusflow.data.session
 import com.example.focusflow.core.AppError
 import com.example.focusflow.core.DispatcherProvider
 import com.example.focusflow.domain.PlannedBlock
+import com.example.focusflow.data.remote.fetchAll
 import com.example.focusflow.data.remote.runCatchingApp
 import com.example.focusflow.domain.model.SessionStatus
 import com.example.focusflow.domain.model.WorkSession
@@ -126,6 +127,15 @@ class WorkSessionRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getAllSessions() = withContext(dispatchers.io) {
-        runCatchingApp { table.select().decodeList<WorkSessionDto>().map { it.toDomain() } }
+        runCatchingApp {
+            fetchAll { first, last ->
+                table.select {
+                    // The id breaks ties, so that no row moves between two pages.
+                    order("created_at", Order.ASCENDING)
+                    order("id", Order.ASCENDING)
+                    range(first, last)
+                }.decodeList<WorkSessionDto>()
+            }.map { it.toDomain() }
+        }
     }
 }
