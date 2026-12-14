@@ -88,6 +88,8 @@ fun TaskFormScreen(
         UiStateContent(state, onRetry = viewModel::load, modifier = Modifier.padding(padding)) { content ->
             val task = content.task
             var title by rememberSaveable { mutableStateOf(task?.title.orEmpty()) }
+            // No error on a form nobody has typed in yet.
+            var titleEdited by rememberSaveable { mutableStateOf(false) }
             var notes by rememberSaveable { mutableStateOf(task?.notes.orEmpty()) }
             var type by rememberSaveable { mutableStateOf(task?.type ?: TaskType.ASSIGNMENT) }
             var priority by rememberSaveable { mutableStateOf(task?.priority ?: Priority.MEDIUM) }
@@ -110,9 +112,9 @@ fun TaskFormScreen(
             ) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { if (it.length <= 200) title = it },
+                    onValueChange = { if (it.length <= 200) { title = it; titleEdited = true } },
                     label = { Text(stringResource(R.string.task_label_title)) },
-                    isError = title.isBlank(),
+                    isError = titleEdited && title.isBlank(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
