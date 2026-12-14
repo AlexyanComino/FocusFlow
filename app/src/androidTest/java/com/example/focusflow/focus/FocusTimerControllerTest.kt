@@ -12,6 +12,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,9 +36,13 @@ class FocusTimerControllerTest {
 
     private val backend = FakeWorkSessionRepository()
     private var online = true
+    /** Holds uploads back, as a slow network would. */
+    private var network = CompletableDeferred(Unit)
     private val sessions = object : WorkSessionRepository by backend {
-        override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int): Result<Unit> =
-            if (online) backend.recordCompletedSession(taskId, startedAt, minutes) else Result.failure(IOException())
+        override suspend fun recordCompletedSession(taskId: String, startedAt: Instant, minutes: Int): Result<Unit> {
+            network.await()
+            return if (online) backend.recordCompletedSession(taskId, startedAt, minutes) else Result.failure(IOException())
+        }
     }
 
     private val dispatchers = object : DispatcherProvider {
@@ -115,6 +120,19 @@ class FocusTimerControllerTest {
         online = true
         controller().recoverInterrupted()
         assertEquals(listOf("a" to 10, "b" to 5), recorded().sortedBy { it.first })
+    }
+
+    @Test
+    fun aRetryDuringASlowUploadDoesNotRecordTwice() {
+        val timer = controller()
+        network = CompletableDeferred()
+        timer.start("a")
+        pass(10)
+        timer.stop()
+        timer.recoverInterrupted() // the Focus tab is opened again before the upload ends
+
+        network.complete(Unit)
+        assertEquals(listOf("a" to 10), recorded())
     }
 
     @Test

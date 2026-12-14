@@ -50,6 +50,7 @@ class FocusTimerController @Inject constructor(
     private val prefs = context.getSharedPreferences("focus_pending", Context.MODE_PRIVATE)
     private var taskId: String? = null
     private var lastPersist = 0L
+    private val uploading = mutableSetOf<String>() // queue entries whose upload has not answered yet
 
     private val _state = MutableStateFlow(FocusTimerState(FocusConfig(workMinutes = settings.focusMinutes.value)))
     val state: StateFlow<FocusTimerState> = _state.asStateFlow()
@@ -146,21 +147,26 @@ class FocusTimerController @Inject constructor(
     private fun queued(): Set<String> = prefs.getStringSet(KEY_QUEUE, emptySet()).orEmpty().toSet()
 
     @Synchronized
-    private fun dequeue(entry: String) = prefs.edit().putStringSet(KEY_QUEUE, queued() - entry).apply()
+    private fun uploaded(entry: String, success: Boolean) {
+        if (success) prefs.edit().putStringSet(KEY_QUEUE, queued() - entry).apply()
+        uploading -= entry
+    }
 
     /**
      * Whatever fails stays queued. The database refuses a session for another account's task, so one
      * waits until its owner is signed in again.
      * shortcut: a session whose task was deleted is retried forever, drop it if the queue ever grows.
      */
+    @Synchronized
     private fun uploadQueued(): Job? {
-        val entries = queued()
+        val entries = queued() - uploading
         if (entries.isEmpty()) return null
+        uploading += entries
         return scope.launch {
             entries.forEach { entry ->
                 val (id, startedAt, minutes) = entry.split('|')
                 sessions.recordCompletedSession(id, Instant.ofEpochMilli(startedAt.toLong()), minutes.toInt())
-                    .onSuccess { dequeue(entry) }
+                    .also { uploaded(entry, it.isSuccess) }
             }
         }
     }
